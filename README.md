@@ -30,6 +30,11 @@ The same downloads are also on the [Releases](../../releases) page, and the [cha
 - **Covers saved locally** as small pictures, so the app works offline.
 - **Cloud backup.** Keep your library folder in Google Drive, OneDrive, iCloud or Dropbox and every change is backed up, plus a dated backup copy for each day you make changes.
 - **Where it's kept, played and rating**: note the shelf or box each game lives in, mark games not played / playing / finished, and give them 1 to 5 stars.
+- **More pictures and details from the database**: back of the box, carts, discs, title screens, screenshots, logos and fan art (shown, never saved), plus genre, players, community rating, and Watch gameplay and Wikipedia buttons.
+- **Tags and lists**: your own labels, and saved one-click lists for any search, filter or tag.
+- **Change lots of games at once**: select games and set their location, played, rating, condition or tags together.
+- **Sort and group** by system, genre, publisher, developer, decade, rating, where it's kept or tag, with headings.
+- **Pick for me**: can't decide what to play tonight? It picks a random game from your backlog.
 - **Tells you when there's a new version**, with a link to download it.
 - **Collector mode**: make sets (a software house, developer, years or a whole system) and see what you own, what you're missing and your score, with a missing list to take hunting.
 - **Hardware inventory**: consoles, computers, handhelds, controllers and accessories, with model, region, serial number, condition, working status, mods and your own photos.

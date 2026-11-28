@@ -277,6 +277,38 @@ label.f textarea{min-height:70px;resize:vertical}
 </style>
 <style>
 .gamemeta{font-size:13px;color:var(--muted);margin:2px 0 0}
+.gallery{margin-top:12px}.galhead{font:10px/1.6 var(--pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.galstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.galthumb{border:1px solid var(--line);background:var(--bg);padding:0;border-radius:4px;aspect-ratio:1;overflow:hidden;position:relative}
+.galthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.galthumb:hover{border-color:var(--accent)}
+.dbextra{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px}
+.dbbits{display:flex;flex-wrap:wrap;gap:4px 16px}.dbbits b{font-weight:600;color:var(--muted);margin-right:4px}.dbbits small{color:var(--muted)}
+.dblinks{display:flex;gap:6px;flex-wrap:wrap}.dblinks .btn{text-decoration:none}
+.lightbox{position:fixed;inset:0;z-index:30;background:rgba(8,7,12,.9);display:grid;grid-template-rows:1fr auto;padding:16px;gap:10px}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;place-self:center;min-height:0}
+.lbstage{display:grid;place-items:center;min-height:0;overflow:hidden}
+.lbbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;color:#eee;font-size:14px}
+.lbbar .btn{background:#26232f;color:#eee;border-color:#45405a}.lbbar .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.chips.lists{align-items:center;margin-top:-6px}.chips .lab{font:9px/1 var(--pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 2px 0 6px}
+.chips .lab:first-child{margin-left:0}.chip.list{border-style:dashed}
+.grp{margin-bottom:26px}.grphead{font:700 20px/1.2 var(--display);margin:0 0 10px;display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grphead small{font:600 13px var(--body);color:var(--muted)}
+tr.grprow td{background:var(--soft);font:700 15px/1.2 var(--display);padding:8px 12px}tr.grprow small{font:600 12px var(--body);color:var(--muted);margin-left:8px}
+.card.sel{outline:3px solid var(--accent);outline-offset:2px}.card .tick{display:none}
+.selecting .card .tick{display:grid;position:absolute;top:28px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--panel);border:2px solid var(--line);place-items:center;font-weight:700;z-index:2;color:transparent}
+.selecting .card.sel .tick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+tr.row.sel{background:var(--soft)}tr.row td.tk{width:28px;color:var(--accent);font-weight:700}
+.selbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:15;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:calc(100% - 32px)}
+.selbar b{margin-right:6px}.selbar .btn{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}.selbar .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#selBtn[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.sheet.small{width:min(520px,100%)}.bulkgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bulkgrid .full{grid-column:1/-1}
+@media (max-width:480px){.bulkgrid{grid-template-columns:1fr}}
+#randCard{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:start;min-height:230px}
+@media (max-width:520px){#randCard{grid-template-columns:110px 1fr}}
+.randcover{border-radius:6px;box-shadow:var(--shadow)}.randcover.spin{filter:blur(1px)}
+.randinfo{display:grid;gap:6px;min-width:0}.randinfo .plat{justify-self:start;border-radius:3px}.randinfo h3{margin:0;font:700 24px/1.15 var(--display)}
+.randdesc{margin:0;font-size:14px;color:var(--ink)}.randfrom{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:14px}
+.randfrom select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}.muted{color:var(--muted)}
 .credit{font-size:12px;color:var(--muted);font-weight:400}
 .progress{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:8px}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -363,11 +395,33 @@ html:not(.desktop) .app-only{display:none!important}
       <option value="platform">System</option>
       <option value="year">Year</option>
       <option value="added">Recently added</option>
+      <option value="genre">Genre</option>
+      <option value="publisher">Publisher</option>
+      <option value="developer">Developer</option>
+      <option value="rating">Your rating</option>
+      <option value="acquired">Date acquired</option>
+    </select>
+    <select id="group" aria-label="Group">
+      <option value="">No groups</option>
+      <option value="platform">Group by system</option>
+      <option value="genre">Group by genre</option>
+      <option value="publisher">Group by publisher</option>
+      <option value="developer">Group by developer</option>
+      <option value="decade">Group by decade</option>
+      <option value="year">Group by year</option>
+      <option value="complete">Group by what you have</option>
+      <option value="region">Group by region</option>
+      <option value="played">Group by played</option>
+      <option value="rating">Group by your rating</option>
+      <option value="location">Group by where it's kept</option>
+      <option value="tag">Group by tag</option>
     </select>
     <div class="seg" role="group" aria-label="View">
       <button id="vGrid" aria-pressed="true">Covers</button>
       <button id="vList" aria-pressed="false">List</button>
     </div>
+    <button class="btn games-only" id="selBtn" aria-pressed="false" title="Select several games and change them all at once">Select</button>
+    <button class="btn games-only" id="randBtn" title="What shall I play tonight?">🎲 Pick for me</button>
     <button class="btn" id="openTools">Backup &amp; tools</button>
     <button class="btn primary" id="addBtn">+ Add game</button>
   </div>
@@ -389,10 +443,58 @@ html:not(.desktop) .app-only{display:none!important}
     </div>
   </div>
   <div class="chips" id="chips"></div>
+  <div class="chips lists" id="lists" hidden></div>
   <main id="view"></main>
+  <div class="selbar" id="selBar" hidden><b id="selCount"></b><button class="btn sm" id="selAll">Select all shown</button><button class="btn sm" id="selNone">Clear</button><button class="btn sm primary" id="selEdit">Change selected…</button><button class="btn sm" id="selDone">Done</button></div>
   <footer class="foot">Retro Game Library <span class="appver"></span> · @VirtualJames 2026 · <button class="linkbtn" id="aboutLink">About</button></footer>
 </div>
 
+<!-- Picture viewer -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <div class="lbstage"><img id="lbImg" alt="" referrerpolicy="no-referrer"></div>
+  <div class="lbbar"><button class="btn" id="lbPrev" aria-label="Previous picture">‹ Back</button><span id="lbCap"></span><button class="btn" id="lbNext" aria-label="Next picture">Next ›</button><button class="btn primary" id="lbUse">Use as the cover</button><button class="btn" id="lbClose">Close</button></div>
+</div>
+<!-- Save a list -->
+<div class="scrim" id="listScrim" hidden>
+  <form class="sheet small" id="listForm" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+    <header><h2 id="listTitle">Save this view as a list</h2></header>
+    <div class="body"><label class="f">Name<input id="listName" maxlength="40" placeholder="e.g. Christmas games, To sell, Mega Drive backlog"></label>
+    <p class="gamemeta">The list remembers your search, the Show choice, the system, the tag, the sort and the grouping, and updates itself as your library changes.</p></div>
+    <div class="actions"><span></span><div class="r"><button class="btn ghost" type="button" id="listCancel">Cancel</button><button class="btn primary" type="submit">Save list</button></div></div>
+  </form>
+</div>
+<!-- Change several games -->
+<div class="scrim" id="bulkScrim" hidden>
+  <form class="sheet small" id="bulkForm" role="dialog" aria-modal="true" aria-labelledby="bulkTitle" autocomplete="off">
+    <header><h2 id="bulkTitle">Change games</h2><div class="hbtns"><button class="btn ghost" type="button" id="bulkClose">Close</button><button class="btn primary" type="submit">Apply</button></div></header>
+    <div class="body"><p class="gamemeta" style="margin:0 0 12px">Anything you leave blank stays as it is.</p>
+    <div class="bulkgrid">
+      <label class="f full">Where it's kept<input id="bLoc" list="locList" placeholder="Leave as it is (type - to clear it)"></label>
+      <label class="f">Played?<select id="bPlayed"><option value="">Leave as it is</option><option>Not played</option><option>Playing</option><option>Finished</option><option>Gave up</option><option value="-">Not set</option></select></label>
+      <label class="f">Your rating<select id="bRating"><option value="">Leave as it is</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option><option value="0">No rating</option></select></label>
+      <label class="f">What you have<select id="bHave"><option value="">Leave as it is</option><option value="Loose">Loose</option><option value="Boxed">Boxed, no manual</option><option value="CIB">Complete in box</option><option value="Sealed">Sealed</option><option value="Digital">Digital</option></select></label>
+      <label class="f">Condition<select id="bCond"><option value="">Leave as it is</option><option>Mint</option><option>Very good</option><option>Good</option><option>Fair</option><option>Poor</option></select></label>
+      <label class="f">Region<select id="bRegion"><option value="">Leave as it is</option><option>PAL</option><option>NTSC-U</option><option>NTSC-J</option><option>Other</option></select></label>
+      <span></span>
+      <label class="f">Add tags<input id="bAddTags" placeholder="e.g. to sell, loft"></label>
+      <label class="f">Remove tags<input id="bDelTags" placeholder="e.g. wishlist"></label>
+      <p class="gamemeta full" id="bTagHint"></p>
+    </div></div>
+    <div class="actions"><div class="r"><button class="btn danger ghost" type="button" id="bulkDel">Delete these games</button><span id="bulkDelConfirm" hidden><span id="bulkDelText"></span> <button class="btn danger" type="button" id="bulkDelYes">Yes, delete</button> <button class="btn ghost" type="button" id="bulkDelNo">Keep</button></span></div>
+    <div class="r"><button class="btn ghost" type="button" id="bulkCancel">Cancel</button><button class="btn primary" type="submit">Apply</button></div></div>
+  </form>
+</div>
+<!-- What shall I play tonight? -->
+<div class="scrim" id="randScrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="randTitle" style="width:min(640px,100%)">
+    <header><h2 id="randTitle">What shall I play tonight?</h2><div class="hbtns"><button class="btn ghost" id="randClose" type="button">Close</button></div></header>
+    <div class="body">
+      <div class="randfrom"><label>Pick from <select id="randFrom"><option value="backlog">Games I haven't played yet</option><option value="unfinished">Games I haven't finished</option><option value="playing">Games I'm playing</option><option value="shown">What's on screen now</option><option value="all">Everything</option></select></label><span class="muted" id="randFromN"></span></div>
+      <div id="randCard"></div>
+    </div>
+    <div class="actions"><button class="btn" id="randAgain" type="button">🎲 Pick another</button><div class="r"><button class="btn" id="randOpen" type="button">Open the game</button><button class="btn primary" id="randPlay" type="button">I'll play this one</button></div></div>
+  </div>
+</div>
 <!-- Add / edit -->
 <div class="scrim" id="editScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -412,6 +514,7 @@ html:not(.desktop) .app-only{display:none!important}
             <button type="button" class="btn sm ghost" id="removeCover" hidden>Remove</button>
           </div>
           <input type="file" id="coverFile" accept="image/*" hidden>
+          <div class="gallery" id="gallery" hidden><div class="galhead">More pictures <span id="galCount"></span></div><div class="galstrip" id="galStrip"></div><p class="gamemeta">From the LaunchBox Games Database. Shown here, not saved. Click one to see it big.</p></div>
         </div>
         <div class="fields">
           <label class="f full">System<select id="fPlatform" required></select></label>
@@ -421,6 +524,7 @@ html:not(.desktop) .app-only{display:none!important}
             <div class="sugg" id="sugg" hidden></div>
             <p class="gamemeta" id="fMeta"></p>
           </div>
+          <div class="full dbextra" id="dbExtra" hidden></div>
           <label class="f">Region
             <select id="fRegion"><option>PAL</option><option>NTSC-U</option><option>NTSC-J</option><option>Other</option></select></label>
           <label class="f">What you have
@@ -439,6 +543,7 @@ html:not(.desktop) .app-only{display:none!important}
           <label class="f">Where it's kept<input id="fLoc" list="locList" placeholder="e.g. Shelf 2, Loft box 4"></label>
           <label class="f">Played?<select id="fPlayed"><option value="">Not set</option><option>Not played</option><option>Playing</option><option>Finished</option><option>Gave up</option></select></label>
           <div class="f"><span>Your rating</span><div class="stars" id="fStars" role="radiogroup" aria-label="Your rating"><button type="button" data-r="1" aria-label="1 star">★</button><button type="button" data-r="2" aria-label="2 stars">★</button><button type="button" data-r="3" aria-label="3 stars">★</button><button type="button" data-r="4" aria-label="4 stars">★</button><button type="button" data-r="5" aria-label="5 stars">★</button></div></div>
+          <div class="full"><label class="f">Tags<input id="fTags" placeholder="Your own labels, split with commas: favourite, to sell, Christmas 1991"></label><div class="also" id="tagPick" style="margin-top:6px" hidden></div></div>
           <div class="full" id="moreSys">
             <label class="f" for="addSysSel">Also own it on</label>
             <div class="sysrow"><select id="addSysSel"></select><button type="button" class="btn sm" id="addSysBtn">Add system</button></div>
@@ -675,8 +780,8 @@ async function permitted(h,mode,ask){
 }
 
 /* ---------- state ---------- */
-let libDir=null, dbHandle=null, lbDir=null, lbNeedsAsk=false, games=[], hardware=[], sets=[];
-let state={mode:["hw","col"].includes(ls.get("mode"))?ls.get("mode"):"games",colSet:"",colShow:"all",hwPlat:"",hwShow:"all",q:"",plat:"",show:"all",sort:ls.get("sort")||"title",view:ls.get("view")||"grid"};
+let libDir=null, dbHandle=null, lbDir=null, lbNeedsAsk=false, games=[], hardware=[], sets=[], lists=[];
+let state={mode:["hw","col"].includes(ls.get("mode"))?ls.get("mode"):"games",colSet:"",colShow:"all",hwPlat:"",hwShow:"all",q:"",plat:"",show:"all",sort:ls.get("sort")||"title",view:ls.get("view")||"grid",tag:"",group:ls.get("group")||"",selecting:false};
 let editing=null, pending=null, removeCoverFlag=false, inheritCover=null, alts=[], altIdx=0, picked=null;
 const tkey=g=>g.title.trim().toLowerCase();
 const ckey=g=>tkey(g)+"|"+g.platform;
@@ -738,6 +843,7 @@ async function openLibrary(){
     games=Array.isArray(data)?data:(data.games||[]);
     hardware=Array.isArray(data)?[]:(data.hardware||[]);
     sets=Array.isArray(data)?[]:(data.sets||[]);
+    lists=Array.isArray(data)?[]:(data.lists||[]);
     const ALIAS={"ZX Spectrum":"Sinclair ZX Spectrum","Spectrum":"Sinclair ZX Spectrum","Mega Drive":"Sega Genesis","Sega Mega Drive":"Sega Genesis","C64":"Commodore 64","Amiga":"Commodore Amiga","NES":"Nintendo Entertainment System","SNES":"Super Nintendo Entertainment System","PlayStation":"Sony Playstation","PS1":"Sony Playstation","PS2":"Sony Playstation 2","Master System":"Sega Master System","Amstrad":"Amstrad CPC"};
     games.forEach(g=>{if(ALIAS[g.platform])g.platform=ALIAS[g.platform]});
   }catch(e){showGate(false);$("gateErr").textContent="Couldn't read library.json in that folder: "+e.message;return}
@@ -812,7 +918,7 @@ async function checkDbAge(){
 let saveTimer=null, saveChain=Promise.resolve();
 function setPill(t,kind){const p=$("savePill");p.textContent=t;p.className="pill"+(kind?" "+kind:"")}
 async function writeFile(dir,name,data){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()}
-function toJSON(){return JSON.stringify({app:"Retro Game Library",version:2,savedAt:new Date().toISOString(),games,hardware,sets},null,2)}
+function toJSON(){return JSON.stringify({app:"Retro Game Library",version:2,savedAt:new Date().toISOString(),games,hardware,sets,lists},null,2)}
 function scheduleSave(){clearTimeout(saveTimer);setPill("Saving…");saveTimer=setTimeout(()=>{saveChain=saveChain.then(doSave)},300)}
 async function doSave(){
   try{
@@ -927,12 +1033,13 @@ function loadPlatforms(plats,onProgress){
             const plat=tag(b,"Platform");if(!wantSet.has(plat))continue;
             const g={id:tag(b,"DatabaseID"),title:tag(b,"Name"),platform:plat,overview:tag(b,"Overview"),
               year:(tag(b,"ReleaseDate")||tag(b,"ReleaseYear")).slice(0,4),developer:tag(b,"Developer"),publisher:tag(b,"Publisher"),genre:tag(b,"Genres"),
-              names:[],covers:[]};
+              players:tag(b,"MaxPlayers"),coop:tag(b,"Cooperative")==="true",esrb:tag(b,"ESRB"),crating:tag(b,"CommunityRating"),cratingN:tag(b,"CommunityRatingCount"),video:tag(b,"VideoURL"),wiki:tag(b,"WikipediaURL"),
+              names:[],covers:[],pics:[]};
             g.names.push(g.title);byId.set(g.id,g);out[plat].push(g);
           }else if(byId.size){
             const g=byId.get(tag(b,"DatabaseID"));if(!g)continue;
             if(m[1]==="GameAlternateName"){const a=tag(b,"AlternateName");if(a)g.names.push(a)}
-            else{const type=tag(b,"Type");if(type==="Box - Front"||type==="Box - Front - Reconstructed")g.covers.push({file:tag(b,"FileName"),region:tag(b,"Region"),rank:type==="Box - Front"?0:1})}
+            else{const type=tag(b,"Type");if(type==="Box - Front"||type==="Box - Front - Reconstructed")g.covers.push({file:tag(b,"FileName"),region:tag(b,"Region"),rank:type==="Box - Front"?0:1});else if(GAL_NAME[type])g.pics.push({type,file:tag(b,"FileName"),region:tag(b,"Region")})}
           }
         }
         buf=buf.slice(last);if(buf.length>4e6)buf=buf.slice(-1e6);
@@ -1079,9 +1186,13 @@ function filtered(){
     &&(state.show!=="backlog"||g.played==="Not played")&&(state.show!=="playing"||g.played==="Playing")&&(state.show!=="finished"||g.played==="Finished")&&(state.show!=="rated"||(g.rating||0)>=4)
     &&(state.show!=="digital"||g.complete==="Digital")
     &&(state.show!=="physical"||g.complete!=="Digital")
-    &&searchHit(q,[g.title,g.platform,g.notes,g.region,g.publisher,g.developer,g.genre,g.store,g.location],g.platform));
+    &&(!state.tag||(g.tags||[]).includes(state.tag))
+    &&searchHit(q,[g.title,g.platform,g.notes,g.region,g.publisher,g.developer,g.genre,g.store,g.location,(g.tags||[]).join(" ")],g.platform));
+  const byKey=k=>(a,b)=>{const x=(a[k]||"").trim(),y=(b[k]||"").trim();return (!x)-(!y)||x.localeCompare(y)||a.title.localeCompare(b.title)};
   const by={title:(a,b)=>a.title.localeCompare(b.title)||a.platform.localeCompare(b.platform),platform:(a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title),
-    year:(a,b)=>(a.year||"9999").localeCompare(b.year||"9999")||a.title.localeCompare(b.title),added:(a,b)=>(b.createdAt||0)-(a.createdAt||0)}[state.sort]||((a,b)=>0);
+    year:(a,b)=>(a.year||"9999").localeCompare(b.year||"9999")||a.title.localeCompare(b.title),added:(a,b)=>(b.createdAt||0)-(a.createdAt||0),
+    genre:byKey("genre"),publisher:byKey("publisher"),developer:byKey("developer"),rating:(a,b)=>(b.rating||0)-(a.rating||0)||a.title.localeCompare(b.title),
+    acquired:(a,b)=>(!a.acquired)-(!b.acquired)||(b.acquired||"").localeCompare(a.acquired||"")||a.title.localeCompare(b.title)}[state.sort]||((a,b)=>0);
   return list.sort(by);
 }
 function render(){
@@ -1101,22 +1212,28 @@ function render(){
   const v=$("view");
   if(!games.length){
     v.innerHTML=`<div class="empty"><h2>Your library is empty</h2><p>Click <b>+ Add game</b>, pick the system and start typing the title. Matching box art pops up as you type.</p><button class="btn primary" id="emptyAdd">+ Add your first game</button></div>`;
-    $("emptyAdd").onclick=()=>openEdit(null);return;
+    $("emptyAdd").onclick=()=>openEdit(null);$("lists").hidden=true;$("selBar").hidden=true;return;
   }
+  drawLists();drawSelBar();$("group").value=state.group;
   const list=filtered();
   if(!list.length){v.innerHTML=`<div class="empty"><h2>No matches</h2><p>Nothing matches that search or filter.</p></div>`;return}
   const byTitle={};games.forEach(g=>(byTitle[tkey(g)]=byTitle[tkey(g)]||[]).push(g.platform));
   const others=g=>{const all=byTitle[tkey(g)]||[];const o=[...new Set(all.filter(p=>p!==g.platform))];const n=all.filter(p=>p===g.platform).length;
     return (n>1?`<span class="tag multi">×${n} copies</span>`:"")+(o.length?`<span class="tag multi" title="Also on ${esc(o.join(", "))}">+${o.length} system${o.length>1?"s":""}</span>`:"")};
   const tagFor=c=>c==="CIB"?'<span class="tag cib">CIB</span>':c==="Sealed"?'<span class="tag sealed">Sealed</span>':c==="Digital"?'<span class="tag digital">Digital</span>':`<span class="tag">${esc(c||"Loose")}</span>`;
-  if(state.view==="grid"){
-    v.innerHTML=`<div class="grid">${list.map(g=>`<button class="card" data-id="${esc(g.id)}"${g.description?` title="${esc(g.description.slice(0,300))}"`:""}>
-      <span class="plat">${esc(g.platform)}</span>
+  const sel=state.selecting;v.classList.toggle("selecting",sel);
+  const card=g=>`<button class="card${sel&&selected.has(g.id)?" sel":""}" data-id="${esc(g.id)}"${sel?` aria-pressed="${selected.has(g.id)}"`:""}${g.description?` title="${esc(g.description.slice(0,300))}"`:""}>
+      <span class="plat">${esc(g.platform)}</span><span class="tick" aria-hidden="true">✓</span>
       <span class="cover"><span class="ph">${esc(g.title)}</span>${coverImg(g.cover,g.coverWeb)}</span>
-      <span class="meta"><h3>${esc(g.title)}</h3><span class="tags">${tagFor(g.complete)}${g.complete==="Digital"&&g.store?`<span class="tag">${esc(g.store)}</span>`:`<span class="tag">${esc(g.region||"")}</span>`}${g.year?`<span class="tag">${esc(g.year)}</span>`:""}${g.played==="Playing"||g.played==="Finished"?`<span class="tag ${g.played==="Finished"?"cib":""}">${esc(g.played)}</span>`:""}${g.rating?`<span class="tag stars">${"★".repeat(g.rating)}</span>`:""}${others(g)}</span></span>
-    </button>`).join("")}</div>`;
+      <span class="meta"><h3>${esc(g.title)}</h3><span class="tags">${tagFor(g.complete)}${g.complete==="Digital"&&g.store?`<span class="tag">${esc(g.store)}</span>`:`<span class="tag">${esc(g.region||"")}</span>`}${g.year?`<span class="tag">${esc(g.year)}</span>`:""}${g.played==="Playing"||g.played==="Finished"?`<span class="tag ${g.played==="Finished"?"cib":""}">${esc(g.played)}</span>`:""}${g.rating?`<span class="tag stars">${"★".repeat(g.rating)}</span>`:""}${others(g)}${(g.tags||[]).slice(0,3).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</span></span>
+    </button>`;
+  const row=g=>`<tr class="row${sel&&selected.has(g.id)?" sel":""}" data-id="${esc(g.id)}" tabindex="0">${sel?`<td class="tk">${selected.has(g.id)?"✓":""}</td>`:""}<td><div class="thumb">${coverImg(g.cover,g.coverWeb)}</div></td><td><b>${esc(g.title)}</b> ${others(g)}${(g.tags||[]).map(t=>` <span class="tag">#${esc(t)}</span>`).join("")}</td><td>${esc(g.platform)}</td><td>${esc(g.year||"")}</td><td>${esc(g.publisher||"")}</td><td>${esc(g.region)}</td><td>${tagFor(g.complete)}${g.store?` <span class="tag">${esc(g.store)}</span>`:""}</td><td>${esc(g.complete==="Digital"?"":g.cond||"")}</td><td>${esc(g.played||"")}</td><td class="stars">${g.rating?"★".repeat(g.rating):""}</td><td>${esc(g.location||"")}</td></tr>`;
+  const groups=state.group?groupList(list,state.group):null;
+  const ncol=sel?12:11;
+  if(state.view==="grid"){
+    v.innerHTML=groups?groups.map(gr=>`<section class="grp"><h2 class="grphead">${esc(gr.label)}<small>${gr.items.length}</small></h2><div class="grid">${gr.items.map(card).join("")}</div></section>`).join(""):`<div class="grid">${list.map(card).join("")}</div>`;
   }else{
-    v.innerHTML=`<div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>System</th><th>Year</th><th>Publisher</th><th>Region</th><th>Have</th><th>Condition</th><th>Played</th><th>Rating</th><th>Where</th></tr></thead><tbody>${list.map(g=>`<tr class="row" data-id="${esc(g.id)}" tabindex="0"><td><div class="thumb">${coverImg(g.cover,g.coverWeb)}</div></td><td><b>${esc(g.title)}</b> ${others(g)}</td><td>${esc(g.platform)}</td><td>${esc(g.year||"")}</td><td>${esc(g.publisher||"")}</td><td>${esc(g.region)}</td><td>${tagFor(g.complete)}${g.store?` <span class="tag">${esc(g.store)}</span>`:""}</td><td>${esc(g.complete==="Digital"?"":g.cond||"")}</td><td>${esc(g.played||"")}</td><td class="stars">${g.rating?"★".repeat(g.rating):""}</td><td>${esc(g.location||"")}</td></tr>`).join("")}</tbody></table></div>`;
+    v.innerHTML=`<div class="tablewrap"><table><thead><tr>${sel?"<th></th>":""}<th></th><th>Title</th><th>System</th><th>Year</th><th>Publisher</th><th>Region</th><th>Have</th><th>Condition</th><th>Played</th><th>Rating</th><th>Where</th></tr></thead><tbody>${groups?groups.map(gr=>`<tr class="grprow"><td colspan="${ncol}">${esc(gr.label)}<small>${gr.items.length}</small></td></tr>`+gr.items.map(row).join("")).join(""):list.map(row).join("")}</tbody></table></div>`;
   }
   hydrate(v);
 }
@@ -1126,8 +1243,8 @@ $("sort").onchange=e=>{state.sort=e.target.value;ls.set("sort",state.sort);rende
 $("show").onchange=e=>{state[state.mode==="hw"?"hwShow":state.mode==="col"?"colShow":"show"]=e.target.value;render()};
 $("vGrid").onclick=()=>{state.view="grid";ls.set("view","grid");render()};
 $("vList").onclick=()=>{state.view="list";ls.set("view","list");render()};
-$("view").onclick=e=>{if(state.mode==="col"){const s=e.target.closest("[data-set]");if(s){state.colSet=s.dataset.set;state.colShow="all";state.q="";$("q").value="";render();return}const m=e.target.closest("[data-m]");if(m&&!e.target.closest(".colpair"))openColMember(m.dataset.m);return}const el=e.target.closest("[data-id]");if(!el)return;if(state.mode==="hw")openHw(hardware.find(h=>h.id===el.dataset.id));else openEdit(games.find(g=>g.id===el.dataset.id))};
-$("view").onkeydown=e=>{if(e.key==="Enter"){if(state.mode==="col"){const m=e.target.closest("tr[data-m]");if(m)openColMember(m.dataset.m);return}const el=e.target.closest("tr[data-id]");if(!el)return;if(state.mode==="hw")openHw(hardware.find(h=>h.id===el.dataset.id));else openEdit(games.find(g=>g.id===el.dataset.id))}};
+$("view").onclick=e=>{if(state.mode==="col"){const s=e.target.closest("[data-set]");if(s){state.colSet=s.dataset.set;state.colShow="all";state.q="";$("q").value="";render();return}const m=e.target.closest("[data-m]");if(m&&!e.target.closest(".colpair"))openColMember(m.dataset.m);return}const el=e.target.closest("[data-id]");if(!el)return;if(state.mode==="games"&&state.selecting){toggleSel(el.dataset.id);return}if(state.mode==="hw")openHw(hardware.find(h=>h.id===el.dataset.id));else openEdit(games.find(g=>g.id===el.dataset.id))};
+$("view").onkeydown=e=>{if(e.key==="Enter"){if(state.mode==="col"){const m=e.target.closest("tr[data-m]");if(m)openColMember(m.dataset.m);return}const el=e.target.closest("tr[data-id]");if(!el)return;if(state.mode==="games"&&state.selecting){toggleSel(el.dataset.id);return}if(state.mode==="hw")openHw(hardware.find(h=>h.id===el.dataset.id));else openEdit(games.find(g=>g.id===el.dataset.id))}};
 
 /* ---------- edit sheet ---------- */
 function setDrop(src){
@@ -1149,7 +1266,7 @@ function openEdit(g){
   $("editTitle").textContent=g?"Edit game":"Add game";
   $("fTitle").value=g?.title||"";setPlat(g?.platform||state.plat||"");
   $("fRegion").value=g?.region||"PAL";$("fComplete").value=g?.complete||"Loose";
-  $("fCond").value=g?.cond||"Good";$("fStore").value=g?.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||"";$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();
+  $("fCond").value=g?.cond||"Good";$("fStore").value=g?.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||"";$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
   $("fDesc").value=g?.description||"";$("descCredit").textContent=g?.dbId?srcCredit(g.dbId):"";setMeta(g);
   setDrop("");if(g?.cover)coverURL(g.cover).then(u=>{if(editing===g&&u&&!pending)setDrop(u)});
   showAlts();setNote(!dbHandle?"No game database chosen, so box art won't be found automatically. Set it up under Backup & tools.":"");
@@ -1163,7 +1280,7 @@ function openEdit(g){
   setTimeout(()=>(platVal()?$("fTitle"):$("fPlatform")).focus(),30);
   if(platVal()&&dbHandle)loadPlatforms([platVal()]).catch(()=>{});
 }
-function closeEdit(){lookupOn=false;$("editScrim").hidden=true;if(pending?.preview)URL.revokeObjectURL(pending.preview);pending=null;picked=null;$("sugg").hidden=true}
+function closeEdit(){lookupOn=false;$("editScrim").hidden=true;closeLightbox();if(pending?.preview)URL.revokeObjectURL(pending.preview);pending=null;picked=null;$("sugg").hidden=true}
 $("editClose").onclick=closeEdit;$("editCancel").onclick=closeEdit;
 $("editScrim").onmousedown=e=>{if(e.target===$("editScrim"))closeEdit()};
 $("toolsScrim").onmousedown=e=>{if(e.target===$("toolsScrim"))$("toolsScrim").hidden=true};
@@ -1189,7 +1306,7 @@ function applyMatch(g,auto){
   lookupOn=false;
   $("fTitle").value=g.title;$("sugg").hidden=true;picked=g;
   if(g.overview&&(!$("fDesc").value.trim()||auto!=="keepdesc"))$("fDesc").value=g.overview;
-  $("descCredit").textContent=srcCredit(g.id);setMeta(g);
+  $("descCredit").textContent=srcCredit(g.id);setMeta(g);showDbExtras(g);
   alts=sortCovers(g,$("fRegion").value);altIdx=0;
   if(alts.length){useAlt(0);setNote(auto?(g.source==="zxdb"?"Cover found in ZXDB.":"Box art and description found."):(g.source==="zxdb"?"Cover from ZXDB, the Spectrum database.":"Box art from the LaunchBox Games Database."),true)}
   else setNote("The database has this game but no front box picture. Drop one in if you have it.");
@@ -1306,7 +1423,7 @@ $("editForm").onsubmit=async e=>{
     const now=Date.now(), id=editing?.id||newId();
     const g={...(editing||{}),id,
       title:$("fTitle").value.trim(),platform:platVal(),region:$("fRegion").value,
-      complete:$("fComplete").value,cond:$("fComplete").value==="Digital"?"":$("fCond").value,store:$("fComplete").value==="Digital"?$("fStore").value:"",acquired:$("fDate").value||null,notes:$("fNotes").value.trim(),location:$("fLoc").value.trim(),played:$("fPlayed").value,rating:+$("fStars").dataset.r||0,
+      complete:$("fComplete").value,cond:$("fComplete").value==="Digital"?"":$("fCond").value,store:$("fComplete").value==="Digital"?$("fStore").value:"",acquired:$("fDate").value||null,notes:$("fNotes").value.trim(),location:$("fLoc").value.trim(),played:$("fPlayed").value,rating:+$("fStars").dataset.r||0,tags:parseTags($("fTags").value),
       description:$("fDesc").value.trim(),cover:editing?.cover||inheritCover||null,
       createdAt:editing?.createdAt||now,updatedAt:now};
     if(inheritCover&&editing==null){const src=games.find(x=>x.cover===inheritCover);if(src){for(const k of ["dbId","year","developer","publisher","genre"])if(src[k]&&!g[k])g[k]=src[k]}}
@@ -1397,13 +1514,13 @@ function zipStore(files,type){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type});
 }
-const XCOLS=[["title","Title",34],["platform","System",26],["year","Year",7],["publisher","Publisher",22],["developer","Developer",22],["genre","Genre",16],["region","Region",9],["complete","What I have",13],["store","Store",14],["cond","Condition",11],["acquired","Date acquired",13],["location","Where it's kept",16],["played","Played",11],["rating","Rating",7],["notes","Notes",30],["description","About the game",60]];
+const XCOLS=[["title","Title",34],["platform","System",26],["year","Year",7],["publisher","Publisher",22],["developer","Developer",22],["genre","Genre",16],["region","Region",9],["complete","What I have",13],["store","Store",14],["cond","Condition",11],["acquired","Date acquired",13],["location","Where it's kept",16],["played","Played",11],["rating","Rating",7],["tags","Tags",18],["notes","Notes",30],["description","About the game",60]];
 function sortedGames(){return [...games].sort((a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title))}
 function buildXlsx(){
   const x=s=>String(s??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
   const label={CIB:"Complete in box",Boxed:"Boxed",Loose:"Loose",Sealed:"Sealed",Digital:"Digital"};
-  const rows=[XCOLS.map(c=>c[1])].concat(sortedGames().map(g=>XCOLS.map(c=>c[0]==="complete"?(label[g.complete]||g.complete||""):g[c[0]]??"")));
+  const rows=[XCOLS.map(c=>c[1])].concat(sortedGames().map(g=>XCOLS.map(c=>c[0]==="complete"?(label[g.complete]||g.complete||""):Array.isArray(g[c[0]])?g[c[0]].join(", "):g[c[0]]??"")));
   const cell=(v,r,c,head)=>`<c r="${col(c)}${r}" t="inlineStr"${head?' s="1"':' s="2"'}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
   const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
@@ -1561,11 +1678,11 @@ async function saveExport(name,blob,desc,mime,ext,statusId){
 }
 
 /* ---------- tools ---------- */
-const COLS=[["title","Title"],["platform","System"],["year","Year"],["publisher","Publisher"],["genre","Genre"],["region","Region"],["complete","What I have"],["store","Store"],["cond","Condition"],["acquired","Date acquired"],["location","Where it's kept"],["played","Played"],["rating","Rating"],["notes","Notes"],["description","About the game"],["cover","Cover"]];
+const COLS=[["title","Title"],["platform","System"],["year","Year"],["publisher","Publisher"],["genre","Genre"],["region","Region"],["complete","What I have"],["store","Store"],["cond","Condition"],["acquired","Date acquired"],["location","Where it's kept"],["played","Played"],["rating","Rating"],["tags","Tags"],["notes","Notes"],["description","About the game"],["cover","Cover"]];
 function toCSV(){
   const q=v=>{v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[...games].sort((a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title));
-  return [COLS.map(c=>c[1]).join(",")].concat(rows.map(g=>COLS.map(c=>q(g[c[0]])).join(","))).join("\r\n");
+  return [COLS.map(c=>c[1]).join(",")].concat(rows.map(g=>COLS.map(c=>q(Array.isArray(g[c[0]])?g[c[0]].join(", "):g[c[0]])).join(","))).join("\r\n");
 }
 function setStatus(id,msg,kind){const el=$(id);el.className="status"+(kind?" "+kind:"");el.textContent=msg}
 async function refreshTools(){
@@ -1661,6 +1778,7 @@ $("restoreFile").onchange=async e=>{
     for(const g of list){const id=g.id||newId();const i=games.findIndex(x=>x.id===id);const row={...g,id};if(i>=0)games[i]=row;else games.push(row)}
     for(const h of hwList){const id=h.id||newId();const i=hardware.findIndex(x=>x.id===id);const row={...h,id};if(i>=0)hardware[i]=row;else hardware.push(row)}
     for(const st of (Array.isArray(data)?[]:data?.sets||[]).filter(x=>x&&x.platform&&x.by)){const i=sets.findIndex(x=>x.id===st.id);if(i>=0)sets[i]=st;else sets.push(st)}
+    for(const l of (Array.isArray(data)?[]:data?.lists||[]).filter(x=>x&&x.id&&x.name)){const i=lists.findIndex(x=>x.id===l.id);if(i>=0)lists[i]=l;else lists.push(l)}
     render();scheduleSave();setStatus("restoreStatus",`Restored ${list.length} games${hwList.length?` and ${hwList.length} hardware items`:""}.`,"ok");
   };
 };
@@ -1732,7 +1850,7 @@ function normDate(v){
   const t=Date.parse(s);return isNaN(t)?null:new Date(t).toISOString().slice(0,10)}
 const HEAD_MAP=[["title",/^(title|game|gamename|gametitle|name)$/],["platform",/^(system|platform|console|machine|computer)$/],["region",/^region$/],
   ["complete",/^(whatihave|whatyouhave|have|completeness|contents|cib|boxed|type)$/],["cond",/^(condition|grade)$/],["store",/^(store|shop|digitalstore)$/],
-  ["acquired",/^(dateacquired|acquired|date|purchased|datepurchased|bought|datebought)$/],["copies",/^(copies|quantity|qty|count|howmany)$/],["notes",/^(notes|note|comments|comment)$/],["location",/^(location|where|whereitskept|whereitis|shelf|storage|stored|storedin|kept)$/],["played",/^(played|playstatus|status|progress|beaten)$/],["rating",/^(rating|stars|myrating|score)$/],
+  ["acquired",/^(dateacquired|acquired|date|purchased|datepurchased|bought|datebought)$/],["copies",/^(copies|quantity|qty|count|howmany)$/],["notes",/^(notes|note|comments|comment)$/],["location",/^(location|where|whereitskept|whereitis|shelf|storage|stored|storedin|kept)$/],["played",/^(played|playstatus|status|progress|beaten)$/],["rating",/^(rating|stars|myrating|score)$/],["tags",/^(tags?|labels?|lists?)$/],
   ["description",/^(aboutthegame|description|about|overview)$/],["year",/^(year|releaseyear|released)$/],["publisher",/^publisher$/],["developer",/^developer$/],["genre",/^genres?$/]];
 function parseCSVText(text){
   text=text.replace(/^﻿/,"");
@@ -1786,7 +1904,7 @@ function rowsToGames(rows){
     const g={title,platform:sys.name,region:normRegion(get(r,"region")),complete:have,cond:have==="Digital"?"":normCond(get(r,"cond")),store:have==="Digital"?normStore(get(r,"store")):"",
       acquired:normDate(get(r,"acquired")),notes:String(get(r,"notes")||"").trim(),description:String(get(r,"description")||"").trim()};
     for(const k of ["year","publisher","developer","genre"]){const v=String(get(r,k)||"").trim();if(v)g[k]=v}
-    {const v=String(get(r,"location")||"").trim();if(v)g.location=v;const pl=normPlayed(get(r,"played"));if(pl)g.played=pl;const rt=normRating(get(r,"rating"));if(rt)g.rating=rt}
+    {const v=String(get(r,"location")||"").trim();if(v)g.location=v;const pl=normPlayed(get(r,"played"));if(pl)g.played=pl;const rt=normRating(get(r,"rating"));if(rt)g.rating=rt;const tg=parseTags(get(r,"tags"));if(tg.length)g.tags=tg}
     const n=Math.max(1,Math.min(50,parseInt(get(r,"copies"))||1));
     out.push({g,n})}
   return {list:out,unknown,examples,noSystem:out.filter(x=>!x.g.platform).length};
@@ -1912,6 +2030,11 @@ const HW_WORKS=["Working","Needs repair","Not working","Untested"];
 const HW_HAVE={Loose:"Unit only",Boxed:"Boxed",CIB:"Complete in box",Sealed:"Sealed"};
 let hwEditing=null,hwPending=null,hwRemove=false;
 const hwName=h=>h.model||[h.type,h.platform].filter(Boolean).join(" · ")||"Hardware";
+function modeExtras(gm){
+  const so=$("sort").options;for(let i=4;i<so.length;i++)so[i].hidden=!gm;
+  $("group").hidden=!gm;document.querySelectorAll(".games-only").forEach(b=>b.hidden=!gm);
+  if(!gm){$("lists").hidden=true;$("selBar").hidden=true}
+}
 function syncModeUI(){
   const hw=state.mode==="hw",cm=state.mode==="col";
   $("mGames").setAttribute("aria-pressed",state.mode==="games");$("mHw").setAttribute("aria-pressed",hw);$("mCol").setAttribute("aria-pressed",cm);
@@ -1920,13 +2043,14 @@ function syncModeUI(){
     $("addBtn").textContent="+ New set";$("q").placeholder=inSet?"Search this set…":"Open a set to search it";$("q").disabled=!inSet;$("show").disabled=!inSet;$("sort").disabled=!inSet;
     if($("show").dataset.mode!=="col"){$("show").dataset.mode="col";$("show").innerHTML=`<option value="all">Whole set</option><option value="owned">Owned</option><option value="missing">Missing</option><option value="check">Check these</option>`}
     $("show").value=state.colShow;$("sort").value=state.sort==="year"?"year":"title";
+    modeExtras(false);
     const so=$("sort").options;const sl=["Title A–Z","Title A–Z","Year","Title A–Z"];for(let i=0;i<so.length&&i<4;i++)so[i].textContent=sl[i];
     $("vGrid").setAttribute("aria-pressed",state.view==="grid");$("vList").setAttribute("aria-pressed",state.view==="list");
     const lab=inSet?["In set","Owned","Missing","Score"]:["Sets","Owned","Missing","Best score"];
     document.querySelectorAll("#app .counts span").forEach((s,i)=>s.textContent=lab[i]);
     return;
   }
-  $("q").disabled=false;$("show").disabled=false;$("sort").disabled=false;
+  $("q").disabled=false;$("show").disabled=false;$("sort").disabled=false;modeExtras(!hw);if(hw&&!["title","platform","year","added"].includes(state.sort))$("sort").value="title";
   $("addBtn").textContent=hw?"+ Add hardware":"+ Add game";
   $("q").placeholder=hw?"Search hardware, models, serials…":"Search titles, notes…";
   const want=hw?"hw":"games";
@@ -1946,12 +2070,12 @@ function hwFiltered(){
     &&(f==="all"||(f.startsWith("t:")&&h.type===f.slice(2))||(f==="w:fix"&&/repair|not/i.test(h.works||""))||(f==="w:untested"&&(h.works||"Untested")==="Untested")||(f==="boxed"&&["Boxed","CIB","Sealed"].includes(h.complete)))
     &&searchHit(q,[h.model,h.platform,h.type,h.colour,h.serial,h.mods,h.notes,h.region,h.location],h.platform));
   const by={title:(a,b)=>hwName(a).localeCompare(hwName(b)),platform:(a,b)=>(a.platform||"").localeCompare(b.platform||"")||hwName(a).localeCompare(hwName(b)),
-    year:(a,b)=>(a.acquired||"9999").localeCompare(b.acquired||"9999"),added:(a,b)=>(b.createdAt||0)-(a.createdAt||0)}[state.sort]||((a,b)=>0);
+    year:(a,b)=>(a.acquired||"9999").localeCompare(b.acquired||"9999"),added:(a,b)=>(b.createdAt||0)-(a.createdAt||0)}[state.sort]||((a,b)=>hwName(a).localeCompare(hwName(b)));
   return list.sort(by);
 }
 function renderHw(){
   syncModeUI();
-  $("sort").value=state.sort;
+  $("sort").value=["title","platform","year","added"].includes(state.sort)?state.sort:"title";
   $("vGrid").setAttribute("aria-pressed",state.view==="grid");$("vList").setAttribute("aria-pressed",state.view==="list");
   const plats={};hardware.forEach(h=>{const p=h.platform||"No system";plats[p]=(plats[p]||0)+1});
   $("cGames").textContent=hardware.length;$("cPlat").textContent=Object.keys(plats).filter(p=>p!=="No system").length;
@@ -2277,7 +2401,7 @@ $("mCol").onclick=()=>{state.mode="col";ls.set("mode","col");state.q="";$("q").v
 
 /* ---------- New version check ---------- */
 // Once a day the app asks GitHub for the newest release and shows a banner if there's a newer version.
-const APP_VERSION="1.6";
+const APP_VERSION="1.7";
 document.querySelectorAll(".appver").forEach(e=>e.textContent=APP_VERSION);
 const verNum=v=>String(v||"").replace(/^v/i,"").split(".").map(n=>parseInt(n,10)||0);
 function isNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
@@ -2311,6 +2435,232 @@ $("updCheck").onclick=async()=>{
 function fillLocations(){const set=new Set([...games,...hardware].map(x=>(x.location||"").trim()).filter(Boolean));$("locList").innerHTML=[...set].sort((a,b)=>a.localeCompare(b)).map(l=>`<option value="${esc(l)}">`).join("")}
 function setStars(n){n=+n||0;const w=$("fStars");w.dataset.r=n;w.querySelectorAll("button").forEach(b=>{const on=+b.dataset.r<=n;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
 $("fStars").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=+b.dataset.r;setStars(+$("fStars").dataset.r===n?0:n)};
+
+/* ---------- More pictures and details from the database (shown, never saved) ---------- */
+const GAL_ORDER=["Box - Back","Box - 3D","Box - Spine","Cart - Front","Cart - Back","Disc","Screenshot - Game Title","Screenshot - Gameplay","Screenshot - Game Select","Clear Logo","Fanart - Background","Advertisement Flyer - Front","Advertisement Flyer - Back","Banner","Box - Front","Box - Front - Reconstructed"];
+const GAL_NAME={"Box - Back":"Back of the box","Box - 3D":"Box (3D)","Box - Spine":"Spine","Cart - Front":"Cart","Cart - Back":"Back of the cart","Disc":"Disc","Screenshot - Game Title":"Title screen","Screenshot - Gameplay":"Screenshot","Screenshot - Game Select":"Menu screen","Clear Logo":"Logo","Fanart - Background":"Fan art","Advertisement Flyer - Front":"Advert","Advertisement Flyer - Back":"Advert (back)","Banner":"Banner","Box - Front":"Front of the box","Box - Front - Reconstructed":"Front of the box (rebuilt)"};
+let galList=[],galIdx=0,galFor=null;
+async function dbEntryFor(g){
+  if(!dbHandle||!g?.dbId||String(g.dbId).startsWith("zxdb:")||!g.platform)return null;
+  try{const [list]=await loadPlatforms([g.platform]);return list.find(x=>String(x.id)===String(g.dbId))||null}catch(e){return null}
+}
+function galleryOf(m,region){
+  const pics=[...(m.pics||[])]; // front covers are already under the cover's ‹ › buttons
+  const rr=r=>!r?1:r===region||(region==="PAL"&&/Europe|United Kingdom|Australia|Germany|France|Spain|Italy/.test(r))||(region==="NTSC-U"&&/North America|United States|Canada/.test(r))||(region==="NTSC-J"&&r==="Japan")?0:2;
+  const seen=new Set(),out=[],perType={};
+  for(const p of pics.sort((a,b)=>GAL_ORDER.indexOf(a.type)-GAL_ORDER.indexOf(b.type)||rr(a.region)-rr(b.region))){
+    if(!GAL_NAME[p.type]||seen.has(p.file))continue;seen.add(p.file);
+    perType[p.type]=(perType[p.type]||0)+1;if(perType[p.type]>(p.type==="Screenshot - Gameplay"?8:3))continue;
+    out.push(p);
+  }
+  return out.slice(0,40);
+}
+function showDbExtras(m){
+  galFor=m||null;
+  const box=$("dbExtra");
+  if(!m||m.source==="zxdb"){box.hidden=true;box.innerHTML="";$("gallery").hidden=true;galList=[];return}
+  const bits=[];
+  if(m.genre)bits.push(`<span><b>Genre</b> ${esc(m.genre.replace(/;\s*/g,", "))}</span>`);
+  if(m.players)bits.push(`<span><b>Players</b> ${esc(m.players)}${m.coop?" (co-op)":""}</span>`);
+  if(m.crating)bits.push(`<span><b>Community rating</b> ${"★".repeat(Math.round(+m.crating))}${"☆".repeat(5-Math.round(+m.crating))} ${(+m.crating).toFixed(1)}${m.cratingN?` <small>(${esc(m.cratingN)} vote${m.cratingN==="1"?"":"s"})</small>`:""}</span>`);
+  if(m.esrb&&!/not rated/i.test(m.esrb))bits.push(`<span><b>Age rating</b> ${esc(m.esrb)}</span>`);
+  const links=[];
+  if(m.video&&/^https?:\/\//.test(m.video))links.push(`<a class="btn sm" href="${esc(m.video)}" target="_blank" rel="noopener">▶ Watch gameplay</a>`);
+  if(m.wiki&&/^https?:\/\//.test(m.wiki))links.push(`<a class="btn sm" href="${esc(m.wiki)}" target="_blank" rel="noopener">Wikipedia</a>`);
+  box.innerHTML=(bits.length?`<div class="dbbits">${bits.join("")}</div>`:"")+(links.length?`<div class="dblinks">${links.join("")}</div>`:"");box.hidden=!bits.length&&!links.length;
+  galList=galleryOf(m,$("fRegion").value);
+  const strip=$("galStrip");
+  strip.innerHTML=galList.map((p,i)=>`<button type="button" class="galthumb" data-i="${i}" title="${esc(GAL_NAME[p.type]+(p.region?" · "+p.region:""))}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(imgURL(p.file))}" alt="${esc(GAL_NAME[p.type])}" onerror="this.parentNode.remove()"></button>`).join("");
+  $("gallery").hidden=!galList.length;$("galCount").textContent=galList.length?`${galList.length}`:"";
+}
+async function showDbExtrasFor(g){
+  showDbExtras(null);
+  const m=await dbEntryFor(g);if(editing!==g)return;
+  if(m)showDbExtras(m);
+}
+function openLightbox(i){
+  if(!galList.length)return;galIdx=(i+galList.length)%galList.length;
+  const p=galList[galIdx];
+  $("lbImg").src=imgURL(p.file);$("lbImg").alt=GAL_NAME[p.type];
+  $("lbCap").textContent=`${GAL_NAME[p.type]}${p.region?" · "+p.region:""} · ${galIdx+1} of ${galList.length}`;
+  $("lightbox").hidden=false;$("lbClose").focus();
+}
+function closeLightbox(){$("lightbox").hidden=true;$("lbImg").removeAttribute("src")}
+$("galStrip").onclick=e=>{const b=e.target.closest(".galthumb");if(b)openLightbox(+b.dataset.i)};
+$("lbPrev").onclick=()=>openLightbox(galIdx-1);$("lbNext").onclick=()=>openLightbox(galIdx+1);
+$("lbClose").onclick=closeLightbox;
+$("lightbox").onmousedown=e=>{if(e.target===$("lightbox"))closeLightbox()};
+$("lbUse").onclick=()=>{const p=galList[galIdx];if(!p)return;if(pending?.preview)URL.revokeObjectURL(pending.preview);
+  pending={url:imgURL(p.file)};removeCoverFlag=false;alts=[];showAlts();setDrop(pending.url);closeLightbox();setNote(`${GAL_NAME[p.type]} will be the cover when you save.`,true)};
+document.addEventListener("keydown",e=>{if($("lightbox").hidden)return;
+  if(e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault();closeLightbox()}else if(e.key==="ArrowLeft")openLightbox(galIdx-1);else if(e.key==="ArrowRight")openLightbox(galIdx+1)},true);
+
+/* ---------- Tags, smart lists, grouping, select-and-edit, random pick ---------- */
+const parseTags=s=>[...new Set(String(s||"").split(/[,;]/).map(t=>t.trim().replace(/^#/,"")).filter(Boolean))];
+const allTags=()=>{const c={};games.forEach(g=>(g.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return c};
+function drawTagPick(){
+  const have=new Set(parseTags($("fTags").value).map(t=>t.toLowerCase()));
+  const c=allTags();const list=Object.keys(c).filter(t=>!have.has(t.toLowerCase())).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).slice(0,14);
+  $("tagPick").innerHTML=list.map(t=>`<button type="button" class="chip" data-tag="${esc(t)}">+ ${esc(t)}</button>`).join("");
+  $("tagPick").hidden=!list.length;
+}
+$("tagPick").onclick=e=>{const b=e.target.closest("[data-tag]");if(!b)return;const cur=parseTags($("fTags").value);cur.push(b.dataset.tag);$("fTags").value=cur.join(", ");drawTagPick()};
+$("fTags").oninput=()=>drawTagPick();
+
+// Grouping
+const GROUP_NAMES={platform:"System",genre:"Genre",publisher:"Publisher",developer:"Developer",decade:"Decade",year:"Year",region:"Region",complete:"What you have",played:"Played",rating:"Your rating",location:"Where it's kept",tag:"Tag"};
+const HAVE_NAMES={Loose:"Loose",Boxed:"Boxed, no manual",CIB:"Complete in box",Sealed:"Sealed",Digital:"Digital"};
+function groupKeys(g,by){
+  switch(by){
+    case "platform":return [g.platform];
+    case "genre":return [(g.genre||"").split(/[;,]/)[0].trim()||"No genre"];
+    case "publisher":return [g.publisher||"No publisher"];
+    case "developer":return [g.developer||"No developer"];
+    case "decade":return [/^\d{4}/.test(g.year||"")?g.year.slice(0,3)+"0s":"Year not known"];
+    case "year":return [/^\d{4}/.test(g.year||"")?g.year.slice(0,4):"Year not known"];
+    case "region":return [g.complete==="Digital"?"Digital":g.region||"No region"];
+    case "complete":return [HAVE_NAMES[g.complete]||g.complete||"Loose"];
+    case "played":return [g.played||"Not set"];
+    case "rating":return [g.rating?"★".repeat(g.rating):"Not rated"];
+    case "location":return [g.location||"Not set"];
+    case "tag":return (g.tags&&g.tags.length)?g.tags:["No tags"];
+  }
+  return [""];
+}
+function groupList(list,by){
+  const m=new Map();
+  for(const g of list)for(const k of groupKeys(g,by)){if(!m.has(k))m.set(k,[]);m.get(k).push(g)}
+  const none=k=>/^(No |Not |Year not)/.test(k)?1:0;
+  const keys=[...m.keys()].sort((a,b)=>none(a)-none(b)||(by==="rating"?b.length-a.length:a.localeCompare(b,undefined,{numeric:true})));
+  return keys.map(k=>({label:k,items:m.get(k)}));
+}
+
+// Smart lists: a saved search, filter, tag, system, sort and grouping
+const VIEW_KEYS=["q","show","plat","tag","sort","group"];
+const viewOf=()=>Object.fromEntries(VIEW_KEYS.map(k=>[k,state[k]||""]));
+const sameView=(l)=>VIEW_KEYS.every(k=>(l[k]||"")===(state[k]||"")||(k==="sort"&&!l[k])||(k==="group"&&!l[k]));
+const busyView=()=>!!(state.q.trim()||state.show!=="all"||state.plat||state.tag||state.group);
+function drawLists(){
+  const box=$("lists");
+  if(state.mode!=="games"||!games.length){box.innerHTML="";box.hidden=true;return}
+  const c=allTags();const tags=Object.keys(c).sort((a,b)=>a.localeCompare(b));
+  if(state.tag&&!c[state.tag])state.tag="";
+  const act=lists.find(sameView);
+  const parts=[];
+  if(lists.length)parts.push(`<span class="lab">Lists</span>`+lists.map(l=>`<button class="chip list" data-list="${esc(l.id)}" aria-pressed="${act===l}">${esc(l.name)}</button>`).join(""));
+  if(tags.length)parts.push(`<span class="lab">Tags</span>`+tags.map(t=>`<button class="chip tagchip" data-tagf="${esc(t)}" aria-pressed="${state.tag===t}">#${esc(t)}<small>${c[t]}</small></button>`).join(""));
+  if(act)parts.push(`<button class="btn sm ghost" id="listDel" data-id="${esc(act.id)}">Remove “${esc(act.name)}”</button>`);
+  else if(busyView())parts.push(`<button class="btn sm" id="listSave">☆ Save this view as a list</button>`);
+  if(busyView())parts.push(`<button class="btn sm ghost" id="viewReset">Show everything</button>`);
+  box.innerHTML=parts.join("");box.hidden=!parts.length;
+}
+function applyView(v){
+  for(const k of VIEW_KEYS)state[k]=v[k]||(k==="show"?"all":k==="sort"?state.sort:"");
+  $("q").value=state.q;$("group").value=state.group;ls.set("sort",state.sort);ls.set("group",state.group);render();
+}
+$("lists").onclick=e=>{
+  const l=e.target.closest("[data-list]");if(l){const v=lists.find(x=>x.id===l.dataset.list);if(v){if(sameView(v))applyView({sort:state.sort});else applyView(v)}return}
+  const t=e.target.closest("[data-tagf]");if(t){state.tag=state.tag===t.dataset.tagf?"":t.dataset.tagf;render();return}
+  if(e.target.closest("#listSave")){$("listName").value=state.tag?"#"+state.tag:state.q.trim()||"";$("listScrim").hidden=false;setTimeout(()=>{$("listName").focus();$("listName").select()},30);return}
+  if(e.target.closest("#viewReset")){applyView({sort:state.sort});return}
+  const d=e.target.closest("#listDel");if(d){const v=lists.find(x=>x.id===d.dataset.id);lists=lists.filter(x=>x.id!==d.dataset.id);scheduleSave();render();if(v)toast(`List “${v.name}” removed. Your games are untouched.`)}
+};
+$("listForm").onsubmit=e=>{e.preventDefault();const name=$("listName").value.trim();if(!name){$("listName").focus();return}
+  lists.push({id:newId(),name,...viewOf()});$("listScrim").hidden=true;scheduleSave();render();toast(`Saved “${name}”. Click it any time to come back to this view.`)};
+$("listCancel").onclick=()=>$("listScrim").hidden=true;
+$("listScrim").onmousedown=e=>{if(e.target===$("listScrim"))$("listScrim").hidden=true};
+$("group").onchange=e=>{state.group=e.target.value;ls.set("group",state.group);render()};
+
+// Select several games and change them together
+const selected=new Set();
+function setSelecting(on){
+  state.selecting=on;if(!on)selected.clear();
+  $("selBtn").setAttribute("aria-pressed",on);$("selBtn").textContent=on?"Done selecting":"Select";
+  render();
+}
+function drawSelBar(){
+  const bar=$("selBar");
+  if(!state.selecting||state.mode!=="games"){bar.hidden=true;return}
+  for(const id of [...selected])if(!games.some(g=>g.id===id))selected.delete(id);
+  bar.hidden=false;$("selCount").textContent=selected.size?`${selected.size} selected`:"Click games to select them";
+  $("selEdit").disabled=!selected.size;$("selNone").hidden=!selected.size;
+}
+function toggleSel(id){
+  if(selected.has(id))selected.delete(id);else selected.add(id);
+  if(state.view==="list"){render();return}
+  document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(el=>{el.classList.toggle("sel",selected.has(id));el.setAttribute("aria-pressed",selected.has(id))});
+  drawSelBar();
+}
+$("selBtn").onclick=()=>setSelecting(!state.selecting);
+$("selDone").onclick=()=>setSelecting(false);
+$("selAll").onclick=()=>{filtered().forEach(g=>selected.add(g.id));render()};
+$("selNone").onclick=()=>{selected.clear();render()};
+$("selEdit").onclick=()=>openBulk();
+function openBulk(){
+  if(!selected.size)return;
+  for(const id of ["bLoc","bAddTags","bDelTags"])$(id).value="";
+  for(const id of ["bPlayed","bRating","bHave","bCond","bRegion"])$(id).value="";
+  $("bulkTitle").textContent=`Change ${selected.size} game${selected.size>1?"s":""}`;
+  $("bulkDelConfirm").hidden=true;$("bulkDel").hidden=false;
+  const c=allTags();$("bTagHint").textContent=Object.keys(c).length?"Your tags: "+Object.keys(c).sort().join(", "):"";
+  fillLocations();$("bulkScrim").hidden=false;setTimeout(()=>$("bLoc").focus(),30);
+}
+$("bulkClose").onclick=$("bulkCancel").onclick=()=>$("bulkScrim").hidden=true;
+$("bulkScrim").onmousedown=e=>{if(e.target===$("bulkScrim"))$("bulkScrim").hidden=true};
+$("bulkForm").onsubmit=e=>{
+  e.preventDefault();
+  const loc=$("bLoc").value.trim(),pl=$("bPlayed").value,rt=$("bRating").value,hv=$("bHave").value,cd=$("bCond").value,rg=$("bRegion").value;
+  const add=parseTags($("bAddTags").value),del=new Set(parseTags($("bDelTags").value).map(t=>t.toLowerCase()));
+  const now=Date.now();let n=0;
+  for(const g of games){if(!selected.has(g.id))continue;const before=JSON.stringify(g);
+    if(loc)g.location=loc==="-"?"":loc;
+    if(pl)g.played=pl==="-"?"":pl;
+    if(rt)g.rating=+rt;
+    if(hv){g.complete=hv;if(hv==="Digital"){g.cond="";g.store=g.store||"Other"}else{g.store="";if(!g.cond)g.cond="Good"}}
+    if(cd&&g.complete!=="Digital")g.cond=cd;
+    if(rg)g.region=rg;
+    if(add.length||del.size){let t=(g.tags||[]).filter(x=>!del.has(x.toLowerCase()));for(const a of add)if(!t.some(x=>x.toLowerCase()===a.toLowerCase()))t.push(a);g.tags=t}
+    if(JSON.stringify(g)!==before){g.updatedAt=now;n++}
+  }
+  $("bulkScrim").hidden=true;render();if(n)scheduleSave();toast(n?`Changed ${n} game${n>1?"s":""}`:"Nothing to change");
+};
+$("bulkDel").onclick=()=>{$("bulkDelText").textContent=`Delete ${selected.size} game${selected.size>1?"s":""} from your library?`;$("bulkDelConfirm").hidden=false;$("bulkDel").hidden=true};
+$("bulkDelNo").onclick=()=>{$("bulkDelConfirm").hidden=true;$("bulkDel").hidden=false};
+$("bulkDelYes").onclick=async()=>{
+  const gone=games.filter(g=>selected.has(g.id));games=games.filter(g=>!selected.has(g.id));
+  for(const g of gone)await dropCoverIfUnused(g.cover,g.id);
+  selected.clear();$("bulkScrim").hidden=true;render();scheduleSave();toast(`Deleted ${gone.length} game${gone.length>1?"s":""}`);
+};
+
+// What shall I play tonight?
+let randLast=null,randPick=null;
+function randPool(){
+  const from=$("randFrom").value;
+  const base=from==="shown"?filtered():games;
+  return base.filter(g=>from==="backlog"?(g.played==="Not played"||!g.played):from==="playing"?g.played==="Playing":from==="unfinished"?g.played!=="Finished":true);
+}
+function randRoll(){
+  const pool=randPool();
+  $("randFromN").textContent=`${pool.length} game${pool.length===1?"":"s"} to pick from`;
+  if(!pool.length){randPick=null;$("randCard").innerHTML=`<p class="muted">Nothing to pick from. Try a different choice above.</p>`;$("randOpen").disabled=$("randPlay").disabled=true;return}
+  let g;do{g=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&g===randLast);
+  randLast=randPick=g;$("randOpen").disabled=$("randPlay").disabled=false;
+  const show=x=>{$("randCard").innerHTML=`<div class="randcover cover"><span class="ph">${esc(x.title)}</span>${coverImg(x.cover,x.coverWeb)}</div>
+    <div class="randinfo"><span class="plat">${esc(x.platform)}</span><h3>${esc(x.title)}</h3><p class="gamemeta">${esc([x.year,x.genre&&x.genre.split(";")[0],x.publisher].filter(Boolean).join(" · "))}</p>
+    ${x.description?`<p class="randdesc">${esc(x.description.slice(0,260))}${x.description.length>260?"…":""}</p>`:""}
+    ${x.location?`<p class="gamemeta"><b>Where it's kept:</b> ${esc(x.location)}</p>`:""}${x.played?`<p class="gamemeta"><b>Played:</b> ${esc(x.played)}</p>`:""}</div>`;hydrate($("randCard"))};
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(calm||pool.length<3){show(g);return}
+  let i=0;const spin=setInterval(()=>{const x=pool[Math.floor(Math.random()*pool.length)];$("randCard").innerHTML=`<div class="randcover cover spin"><span class="ph">${esc(x.title)}</span></div><div class="randinfo"><span class="plat">${esc(x.platform)}</span><h3>${esc(x.title)}</h3></div>`;if(++i>9){clearInterval(spin);show(g)}},60);
+}
+$("randBtn").onclick=()=>{if(!games.length){toast("Add some games first");return}$("randFrom").value=(state.q.trim()||state.show!=="all"||state.plat||state.tag)?"shown":ls.get("randFrom")||"backlog";$("randScrim").hidden=false;randRoll()};
+$("randFrom").onchange=()=>{ls.set("randFrom",$("randFrom").value);randLast=null;randRoll()};
+$("randAgain").onclick=randRoll;
+$("randOpen").onclick=()=>{if(!randPick)return;$("randScrim").hidden=true;openEdit(randPick)};
+$("randPlay").onclick=()=>{if(!randPick)return;randPick.played="Playing";randPick.updatedAt=Date.now();scheduleSave();render();$("randScrim").hidden=true;toast(`Enjoy ${randPick.title}! Marked as Playing.`)};
+$("randClose").onclick=()=>$("randScrim").hidden=true;
+$("randScrim").onmousedown=e=>{if(e.target===$("randScrim"))$("randScrim").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;for(const id of ["randScrim","bulkScrim","listScrim"])if(!$(id).hidden){$(id).hidden=true;e.stopImmediatePropagation();return}},true);
 
 $("dlDb").onclick=()=>runDbUpdate($("dlDb"),$("gateProg"),(t,ok,err)=>{$("dbDone").textContent=ok?"✓ Downloaded":"";$("gateErr").textContent=err?t:"";if(!ok&&!err)$("dlDb").textContent=t;else $("dlDb").textContent=ok?"Download again":"Download the game database"});
 $("noticeUpdate").onclick=()=>runDbUpdate($("noticeUpdate"),null,(t,ok,err)=>{$("dbNoticeText").textContent=t;if(ok){toast("Game database updated");setTimeout(checkDbAge,1500)}});

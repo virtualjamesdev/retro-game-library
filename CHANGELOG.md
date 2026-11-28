@@ -2,6 +2,15 @@
 
 Every version of Retro Game Library and what changed. Downloads for each one are on the [Releases](../../releases) page.
 
+## 1.7 (28 November 2026)
+- **More pictures:** each game's window shows a strip of extra pictures from the LaunchBox Games Database: back of the box, 3D box, spine, cart, disc, title screen, screenshots, logo, fan art and adverts. Click one to see it full size, flick through with the arrow keys, or use it as the cover. They're shown, never saved.
+- **More details:** genre, players (and co-op), community rating and age rating, plus **Watch gameplay** (YouTube) and **Wikipedia** buttons.
+- **Tags:** give games your own labels (favourite, to sell, Christmas 1991…). Tag buttons above the grid show just those games. Tags are in the CSV and Excel exports and spreadsheet import.
+- **Lists:** save any search, filter, system, tag, sort and grouping as a one-click list that keeps itself up to date.
+- **Change lots of games at once:** Select, click the games (or select all shown), then set where they're kept, played, rating, what you have, condition, region or tags in one go, or delete them.
+- **Pick for me:** "What shall I play tonight?" picks a random game from your backlog, unfinished games, what's on screen or everything.
+- **More sorting and groups:** sort by genre, publisher, developer, your rating or date acquired, and group the grid or list under headings by system, genre, publisher, developer, decade, year, what you have, region, played, rating, where it's kept or tag.
+
 ## 1.6 (18 November 2026)
 - **New version notice:** once a day the app checks for a newer version and shows a banner with Download and What's new buttons. Check any time from About › Check for updates.
 - **Where it's kept:** a location for each game and each piece of hardware (Shelf 2, Loft box 4…), remembered for next time and searchable.

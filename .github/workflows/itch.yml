@@ -1,0 +1,42 @@
+# Sends each new GitHub release to itch.io with butler.
+# Channel names tell itch.io the platform (win, mac, linux). Needs one repository secret: BUTLER_API_KEY (from https://itch.io/user/settings/api-keys).
+name: Upload to itch.io
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to upload (for example v1.7)"
+        required: true
+jobs:
+  butler:
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_GAME: virtualjames/retro-gaming-library
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the key is set
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then echo "::error::Add the BUTLER_API_KEY secret in Settings > Secrets and variables > Actions"; exit 1; fi
+      - name: Get the release files
+        run: |
+          mkdir dl && cd dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY"
+          ls -la
+      - name: Get butler
+        run: |
+          curl -sSfL -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler && ./butler/butler -V
+      - name: Push each download to its own itch.io channel
+        run: |
+          V="${TAG#v}"
+          push(){ mkdir -p "up/$2"; case "$1" in *.zip) unzip -q "dl/$1" -d "up/$2";; *.tar.gz) tar -xzf "dl/$1" -C "up/$2";; esac
+                  ./butler/butler push "up/$2" "$ITCH_GAME:$2" --userversion "$V"; }
+          push "Retro.Game.Library.Lite.Windows.zip" windows
+          push "Retro.Game.Library.Lite.Mac.zip" mac
+          push "Retro.Game.Library.Lite.Linux.tar.gz" linux
+          push "Retro.Game.Library.Lite.Linux.ARM64.Raspberry.Pi.tar.gz" linux-arm64
+          push "Retro.Game.Library.browser.version.zip" browser-win-mac-linux

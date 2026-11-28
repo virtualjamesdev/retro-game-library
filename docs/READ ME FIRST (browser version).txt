@@ -71,6 +71,37 @@ each game 1 to 5 stars. Use the drop-down next to the search box to show
 only games you haven't played yet, ones you're playing, finished ones, or
 your 4 and 5 star games.
 
+MORE PICTURES AND DETAILS
+When you pick a game from the database, its window shows extra details:
+genre, number of players, the community rating and age rating, with buttons
+to watch gameplay on YouTube or read about it on Wikipedia. Under the cover
+there's a strip of more pictures: the back of the box, cart, disc, title
+screen, screenshots, logo and fan art. Click one to see it full size, use the
+arrow keys to flick through, or click "Use as the cover". These pictures are
+shown from the internet and never saved, so they take no space.
+
+TAGS AND LISTS
+Give games your own tags in the Tags box (for example favourite, to sell,
+Christmas 1991). Tags appear as buttons above your games: click one to show
+just those games. Set up any search, filter, system or tag you like and click
+"Save this view as a list" to keep it as a one-click button. Lists update
+themselves as your library changes.
+
+CHANGING LOTS OF GAMES AT ONCE
+Click Select, click the games you want (or "Select all shown"), then
+"Change selected". You can set where they're kept, played, rating, what you
+have, condition and region, add or remove tags, or delete them, all at once.
+Anything you leave blank stays as it is.
+
+SORTING, GROUPS AND PICK FOR ME
+Sort by title, system, year, recently added, genre, publisher, developer,
+your rating or date acquired. The "Group by" drop-down splits your games into
+headed sections by system, genre, publisher, developer, decade, year, what
+you have, region, played, rating, where it's kept or tag.
+Can't decide? Click "Pick for me" and it picks a random game, from the ones
+you haven't played yet, haven't finished, are playing, what's on screen, or
+everything. "I'll play this one" marks it as Playing.
+
 NEW VERSIONS
 Once a day the app checks whether a newer version of Retro Game Library is
 out. If there is one, a banner appears at the top of your library with
