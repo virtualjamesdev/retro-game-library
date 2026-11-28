@@ -35,7 +35,7 @@ The same downloads are also on the [Releases](../../releases) page, and the [cha
 - **Change lots of games at once**: select games and set their location, played, rating, condition or tags together.
 - **Sort and group** by system, genre, publisher, developer, decade, rating, where it's kept or tag, with headings.
 - **Pick for me**: can't decide what to play tonight? It picks a random game from your backlog.
-- **Tells you when there's a new version**, with a link to download it.
+- **Updates itself**: when there's a new version, click Update now and the desktop app downloads it, swaps itself over and restarts.
 - **Collector mode**: make sets (a software house, developer, years or a whole system) and see what you own, what you're missing and your score, with a missing list to take hunting.
 - **Hardware inventory**: consoles, computers, handhelds, controllers and accessories, with model, region, serial number, condition, working status, mods and your own photos.
 - **Import from a spreadsheet**: download the Excel or CSV template (with drop-down lists), fill it in and import your whole collection at once, box art included.

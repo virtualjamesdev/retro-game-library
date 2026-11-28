@@ -91,8 +91,11 @@ everything. "I'll play this one" marks it as Playing.
 NEW VERSIONS
 Once a day the app checks whether a newer version of Retro Game Library is
 out. If there is one, a banner appears at the top of your library with
-"Download" and "What's new" buttons. To update, download it, unzip it and
-run it: your library, settings and the game database carry on as they are.
+"Update now" and "What's new" buttons. Click Update now and the app downloads
+the new version for your computer, swaps itself over and restarts, all in a
+few seconds. Your library, settings and the game database stay as they are.
+If it can't update itself (for example the folder is read-only), nothing is
+changed and a Download button appears so you can get it by hand.
 You can also check any time from Backup & tools > About > Check for updates.
 
 COLLECTOR MODE

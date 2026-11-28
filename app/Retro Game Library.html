@@ -57,6 +57,36 @@ if(window.Neutralino){(function(){
       try{const out=await run(`${curl} -sIL --max-time 30 ${q(url)}`);const lm=[...out.matchAll(/last-modified:\s*(.+)/ig)].pop(),cl=[...out.matchAll(/content-length:\s*(\d+)/ig)].pop();return {lastModified:lm?Date.parse(lm[1].trim())||0:0,length:cl?+cl[1]:0}}catch(e){return {lastModified:0,length:0}}
     },
     download:async(url,dest,onBytes)=>{await N.filesystem.remove(dest).catch(()=>{});await run(`${curl} -sSL --fail --retry 2 -o ${q(dest)} ${q(url)}`,onBytes?async()=>{try{onBytes((await N.filesystem.getStats(dest)).size)}catch(e){}}:null)},
+    // Download the newest release for this computer, swap it in for this copy of the app, and restart.
+    selfUpdate:async(tag,onStage)=>{
+      const MAC=/darwin|mac/i.test(window.NL_OS||"");let arch="";try{arch=String(await N.computer.getArch())}catch(e){}
+      const asset=WIN?"Retro.Game.Library.Lite.Windows.zip":MAC?"Retro.Game.Library.Lite.Mac.zip":/arm|aarch/i.test(arch)?"Retro.Game.Library.Lite.Linux.ARM64.Raspberry.Pi.tar.gz":"Retro.Game.Library.Lite.Linux.tar.gz";
+      let exe=String((window.NL_ARGS||[])[0]||"");try{if(exe)exe=fix(await N.filesystem.getAbsolutePath(exe))}catch(e){}
+      if(!exe||!(await rgl.exists(exe)))exe=join(fix(window.NL_PATH||""),WIN?"Retro Game Library.exe":"retro-game-library");
+      if(!(await rgl.exists(exe)))throw new Error("couldn't find the app's own file");
+      let target,old;
+      if(MAC){const i=exe.indexOf(".app/");if(i<0)throw new Error("couldn't find the app");target=exe.slice(0,i+4)}else target=exe;
+      const work=join(dbDir||dataDir,"update");await N.filesystem.remove(work).catch(()=>{});await N.filesystem.createDirectory(work).catch(()=>{});
+      const zip=asset.endsWith(".zip"),pkg=join(work,zip?"pkg.zip":"pkg.tar.gz"),out=join(work,"new");await N.filesystem.createDirectory(out).catch(()=>{});
+      const base=(window.RGL_UPD_BASE||"https://github.com/virtualjamesdev/retro-game-library/releases/download/")+encodeURIComponent(tag)+"/";
+      onStage&&onStage("Downloading…");
+      await rgl.download(base+asset,pkg,onStage?(n=>onStage(`Downloading… ${(n/1048576).toFixed(1)} MB`)):null);
+      onStage&&onStage("Unpacking…");
+      await run(MAC?`ditto -x -k ${q(pkg)} ${q(out)}`:WIN?`tar.exe -xf ${q(pkg)} -C ${q(out)}`:`tar -xzf ${q(pkg)} -C ${q(out)}`);
+      const fresh=join(out,"Retro Game Library",MAC?"Retro Game Library.app":WIN?"Retro Game Library.exe":"retro-game-library");
+      if(!(await rgl.exists(fresh)))throw new Error("the download didn't contain the app");
+      onStage&&onStage("Installing…");
+      old=MAC?join(work,"old.app"):target+".old";await N.filesystem.remove(old).catch(()=>{});
+      await N.filesystem.move(target,old);
+      try{await N.filesystem.move(fresh,target)}catch(e){await N.filesystem.move(old,target).catch(()=>{});throw e}
+      if(!WIN)await run(`chmod +x ${q(MAC?join(target,"Contents","MacOS","retro-game-library"):target)}`).catch(()=>{});
+      onStage&&onStage("Restarting…");
+      const args=(window.NL_ARGS||[]).slice(1).map(a=>/\s/.test(a)?q(a):a).join(" ");
+      // A second's pause lets this copy close first.
+      const start=MAC?`open -n ${q(target)}${args?" --args "+args:""}`:`${q(target)}${args?" "+args:""}`;
+      await N.os.execCommand(WIN?start:`nohup sh -c ${q("sleep 1; "+(MAC?"":"exec ")+start)} >/dev/null 2>&1 &`,{background:true,cwd:dirname(target)});
+      setTimeout(()=>N.app.exit(),500);
+    },
     fetchBlob:async url=>{const tmp=join(dataDir,"tmp",Date.now().toString(36)+Math.random().toString(36).slice(2,6)+".img");await N.filesystem.createDirectory(dirname(tmp)).catch(()=>{});try{await rgl.download(url,tmp);const b=await rgl.read(tmp);return new Blob([b])}finally{N.filesystem.remove(tmp).catch(()=>{})}}
   };
   window.rgl=rgl;
@@ -98,6 +128,8 @@ if(window.Neutralino){(function(){
         await writeSettings();
       }
     }catch(e){dbDir=dir}
+    // Tidy up after an update: the previous version's file and the download.
+    setTimeout(async()=>{try{let exe=String((window.NL_ARGS||[])[0]||"");if(exe&&!/darwin|mac/i.test(window.NL_OS||"")){exe=fix(await N.filesystem.getAbsolutePath(exe));await N.filesystem.remove(exe+".old").catch(()=>{})}await N.filesystem.remove(join(dbDir||dataDir,"update")).catch(()=>{})}catch(e){}},8000);
   })();
   // Website links open in the normal browser.
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a){e.preventDefault();N.os.open(a.href)}},true);
@@ -428,6 +460,7 @@ html:not(.desktop) .app-only{display:none!important}
   <div class="notice" id="appNotice" hidden>
     <p id="appNoticeText"></p>
     <div class="row2">
+      <button class="btn sm primary" id="appNoticeUpd" hidden>Update now</button>
       <a class="btn sm primary" id="appNoticeGet" href="https://virtualjames.itch.io/retro-gaming-library" target="_blank" rel="noopener">Download</a>
       <a class="btn sm" id="appNoticeNew" href="https://github.com/virtualjamesdev/retro-game-library/releases/latest" target="_blank" rel="noopener">What's new</a>
       <button class="btn sm ghost" id="appNoticeHide">Not now</button>
@@ -2401,14 +2434,16 @@ $("mCol").onclick=()=>{state.mode="col";ls.set("mode","col");state.q="";$("q").v
 
 /* ---------- New version check ---------- */
 // Once a day the app asks GitHub for the newest release and shows a banner if there's a newer version.
-const APP_VERSION="1.7";
+const APP_VERSION="1.7.1";
 document.querySelectorAll(".appver").forEach(e=>e.textContent=APP_VERSION);
 const verNum=v=>String(v||"").replace(/^v/i,"").split(".").map(n=>parseInt(n,10)||0);
 function isNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
 function showAppUpdate(info){
   const n=$("appNotice");
   if(!info||!isNewer(info.tag,APP_VERSION)||ls.get("rgl-upd-snooze")===info.tag){n.hidden=true;return false}
-  $("appNoticeText").innerHTML=`<b>Retro Game Library ${esc(String(info.tag).replace(/^v/i,""))} is out.</b> You have ${APP_VERSION}. Download the new version, unzip it and run it: your library and settings carry on as they are.`;
+  const auto=!!(window.rgl&&rgl.selfUpdate);
+  $("appNoticeText").innerHTML=`<b>Retro Game Library ${esc(String(info.tag).replace(/^v/i,""))} is out.</b> You have ${APP_VERSION}. `+(auto?"Click Update now and the app downloads it, swaps itself over and restarts. Your library and settings stay exactly as they are.":"Download the new version, unzip it and run it: your library and settings carry on as they are.");
+  $("appNoticeUpd").hidden=!auto;$("appNoticeGet").hidden=auto;$("appNoticeUpd").dataset.tag=info.tag;
   if(info.url)$("appNoticeNew").href=info.url;n.hidden=false;return true;
 }
 async function checkAppUpdate(force){
@@ -2421,11 +2456,18 @@ async function checkAppUpdate(force){
     ls.set("rgl-upd-checked",String(Date.now()));ls.set("rgl-upd-latest",JSON.stringify(info));showAppUpdate(info);return info;
   }catch(e){if(force)throw e;return null}
 }
+$("appNoticeUpd").onclick=async()=>{
+  const b=$("appNoticeUpd"),tag=b.dataset.tag;if(!tag)return;b.disabled=true;$("appNoticeHide").disabled=true;
+  try{clearTimeout(saveTimer);if(libDir&&(games.length||hardware.length)){saveChain=saveChain.then(doSave);await saveChain}}catch(e){}
+  try{await rgl.selfUpdate(tag,t=>{b.textContent=t})}
+  catch(e){b.disabled=false;$("appNoticeHide").disabled=false;b.textContent="Try again";$("appNoticeGet").hidden=false;
+    $("appNoticeText").innerHTML=`<b>The update didn't finish</b> (${esc(e.message||String(e))}). Nothing has changed. Try again, or use Download to get it by hand.`}
+};
 $("appNoticeHide").onclick=()=>{try{const i=JSON.parse(ls.get("rgl-upd-latest")||"null");if(i)ls.set("rgl-upd-snooze",i.tag)}catch(e){}$("appNotice").hidden=true};
 $("updCheck").onclick=async()=>{
   const b=$("updCheck");b.disabled=true;setStatus("updStatus","Checking…");
   try{ls.set("rgl-upd-snooze","");const i=await checkAppUpdate(true);
-    if(i&&isNewer(i.tag,APP_VERSION))setStatus("updStatus",`Version ${String(i.tag).replace(/^v/i,"")} is available. Use the Download button at the top of the library.`,"ok");
+    if(i&&isNewer(i.tag,APP_VERSION))setStatus("updStatus",`Version ${String(i.tag).replace(/^v/i,"")} is available. Use the ${window.rgl&&rgl.selfUpdate?"Update now":"Download"} button at the top of the library.`,"ok");
     else setStatus("updStatus",`You have the latest version (${APP_VERSION}).`,"ok");}
   catch(e){setStatus("updStatus","Couldn't check for updates. Are you online?","err")}
   finally{b.disabled=false}
