@@ -4,6 +4,7 @@ Every version of Retro Game Library and what changed. Downloads for each one are
 
 ## 1.7.3 (29 November 2026)
 - The app now checks for a new version every time it starts (and every few hours while it's open), instead of once a day, so the Update now banner appears straight away.
+- Box art now fits inside each card instead of being trimmed, so wide or square boxes (like Game Boy games) show in full.
 
 ## 1.7.2 (29 November 2026)
 - **Add a list of games:** in the Add game window, click "Add a list of games…", pick the system and type or paste titles, one per line. Each one is looked up in the database and you see the match and box art before anything is added. Pick a different match from a drop-down, untick any you don't want, then add them all in one go.
