@@ -2,6 +2,9 @@
 
 Every version of Retro Game Library and what changed. Downloads for each one are on the [Releases](../../releases) page.
 
+## 1.7.3 (29 November 2026)
+- The app now checks for a new version every time it starts (and every few hours while it's open), instead of once a day, so the Update now banner appears straight away.
+
 ## 1.7.2 (29 November 2026)
 - **Add a list of games:** in the Add game window, click "Add a list of games…", pick the system and type or paste titles, one per line. Each one is looked up in the database and you see the match and box art before anything is added. Pick a different match from a drop-down, untick any you don't want, then add them all in one go.
 - **Save, add another:** when adding games, this button saves the game and starts the next one straight away, keeping the system, region, what you have, condition and where it's kept. Great for a stack of games for one system. The Add game window also remembers the last system you added to.

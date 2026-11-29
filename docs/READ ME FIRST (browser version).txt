@@ -119,7 +119,7 @@ you haven't played yet, haven't finished, are playing, what's on screen, or
 everything. "I'll play this one" marks it as Playing.
 
 NEW VERSIONS
-Once a day the app checks whether a newer version of Retro Game Library is
+Each time it starts, the app checks whether a newer version of Retro Game Library is
 out. If there is one, a banner appears at the top of your library with
 "Download" and "What's new" buttons. To update, download it, unzip it and
 run it: your library, settings and the game database carry on as they are.

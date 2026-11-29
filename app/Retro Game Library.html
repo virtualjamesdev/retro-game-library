@@ -2504,8 +2504,8 @@ $("mCol").onclick=()=>{state.mode="col";ls.set("mode","col");state.q="";$("q").v
 
 
 /* ---------- New version check ---------- */
-// Once a day the app asks GitHub for the newest release and shows a banner if there's a newer version.
-const APP_VERSION="1.7.2";
+// Each time the app starts it asks GitHub for the newest release and shows a banner if there's a newer version.
+const APP_VERSION="1.7.3";
 document.querySelectorAll(".appver").forEach(e=>e.textContent=APP_VERSION);
 const verNum=v=>String(v||"").replace(/^v/i,"").split(".").map(n=>parseInt(n,10)||0);
 function isNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
@@ -2518,15 +2518,15 @@ function showAppUpdate(info){
   if(info.url)$("appNoticeNew").href=info.url;n.hidden=false;return true;
 }
 async function checkAppUpdate(force){
-  const last=+(ls.get("rgl-upd-checked")||0);
-  if(!force&&Date.now()-last<20*3600e3){try{showAppUpdate(JSON.parse(ls.get("rgl-upd-latest")||"null"))}catch(e){}return null}
+  // Asks GitHub every time the app starts (and every few hours while it's open). If you're offline, the last answer is used.
   try{
     const r=await fetch("https://api.github.com/repos/virtualjamesdev/retro-game-library/releases/latest",{cache:"no-store",headers:{Accept:"application/vnd.github+json"}});
     if(!r.ok)throw new Error("GitHub said "+r.status);
     const j=await r.json();const info={tag:j.tag_name,url:j.html_url};
     ls.set("rgl-upd-checked",String(Date.now()));ls.set("rgl-upd-latest",JSON.stringify(info));showAppUpdate(info);return info;
-  }catch(e){if(force)throw e;return null}
+  }catch(e){if(force)throw e;try{showAppUpdate(JSON.parse(ls.get("rgl-upd-latest")||"null"))}catch(x){}return null}
 }
+setInterval(()=>{if(libDir)checkAppUpdate()},6*3600e3);
 $("appNoticeUpd").onclick=async()=>{
   const b=$("appNoticeUpd"),tag=b.dataset.tag;if(!tag)return;b.disabled=true;$("appNoticeHide").disabled=true;
   try{clearTimeout(saveTimer);if(libDir&&(games.length||hardware.length)){saveChain=saveChain.then(doSave);await saveChain}}catch(e){}
