@@ -309,6 +309,19 @@ label.f textarea{min-height:70px;resize:vertical}
 </style>
 <style>
 .gamemeta{font-size:13px;color:var(--muted);margin:2px 0 0}
+.dupwarn{margin:6px 0 0;padding:7px 10px;border-radius:6px;font-size:13px;background:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dupwarn.have{background:#fff1d6;color:#5b3d00}.dupwarn .btn{margin-left:auto}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dupwarn.have{background:#3a2c10;color:#ffd98a}}
+:root[data-theme=dark] .dupwarn.have{background:#3a2c10;color:#ffd98a}
+.wishrow{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}.wishrow small{font-weight:400;color:var(--muted)}
+.tag.wish{background:transparent;border:1px dashed var(--accent);color:var(--accent)}
+.card.wishcard .cover{opacity:.75}.card.wishcard{border-style:dashed}
+.pastegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pastegrid .full{grid-column:1/-1}
+@media (max-width:520px){.pastegrid{grid-template-columns:1fr}}
+#pText{min-height:220px;font:14px/1.5 var(--body);resize:vertical;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pastetable td{vertical-align:middle}.pastetable .pth{width:44px}.pastetable .pth img{width:40px;height:40px;object-fit:contain;display:block}
+.pastetable select{max-width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pastetable tr.off{opacity:.5}.pastetable .typed{font-size:12px;color:var(--muted)}
 .gallery{margin-top:12px}.galhead{font:10px/1.6 var(--pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .galstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .galthumb{border:1px solid var(--line);background:var(--bg);padding:0;border-radius:4px;aspect-ratio:1;overflow:hidden;position:relative}
@@ -482,6 +495,26 @@ html:not(.desktop) .app-only{display:none!important}
   <footer class="foot">Retro Game Library <span class="appver"></span> · @VirtualJames 2026 · <button class="linkbtn" id="aboutLink">About</button></footer>
 </div>
 
+<!-- Add a list of games -->
+<div class="scrim" id="pasteScrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pasteTitle" style="width:min(760px,100%)">
+    <header><h2 id="pasteTitle">Add a list of games</h2><div class="hbtns"><button class="btn ghost" type="button" id="pasteClose">Close</button></div></header>
+    <div class="body">
+      <div id="pStep1"><div class="pastegrid">
+        <label class="f full">System<select id="pPlat"></select></label>
+        <label class="f full">Titles, one per line<textarea id="pText" placeholder="Tetris&#10;Super Mario Land&#10;Pokémon Red&#10;Link's Awakening"></textarea></label>
+        <label class="f">Region<select id="pRegion"><option>PAL</option><option>NTSC-U</option><option>NTSC-J</option><option>Other</option></select></label>
+        <label class="f">What you have<select id="pHave"><option value="Loose">Loose (cart/disc/tape only)</option><option value="Boxed">Boxed, no manual</option><option value="CIB">Complete in box</option><option value="Sealed">Sealed</option></select></label>
+        <label class="f">Condition<select id="pCond"><option>Mint</option><option>Very good</option><option selected>Good</option><option>Fair</option><option>Poor</option></select></label>
+        <label class="f">Where they're kept<input id="pLoc" list="locList" placeholder="e.g. Game Boy box"></label>
+        <label class="wishrow full"><input type="checkbox" id="pWish"> Add them to my wishlist <small>games I want but don't own yet</small></label>
+      </div><p class="gamemeta">Next you'll see what each title matched in the database, with its box art, before anything is added.</p></div>
+      <div id="pStep2" hidden><p id="pSummary" class="gamemeta" style="margin:0 0 10px"></p><div class="tablewrap"><table class="pastetable"><thead><tr><th></th><th></th><th>Game</th></tr></thead><tbody id="pRows"></tbody></table></div></div>
+      <p class="gamemeta" id="pStatus"></p>
+    </div>
+    <div class="actions"><button class="btn" type="button" id="pBack" hidden>‹ Back to the list</button><span></span><div class="r"><button class="btn primary" type="button" id="pFind">Find them</button><button class="btn primary" type="button" id="pAdd" hidden>Add games</button></div></div>
+  </div>
+</div>
 <!-- Picture viewer -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Picture">
   <div class="lbstage"><img id="lbImg" alt="" referrerpolicy="no-referrer"></div>
@@ -551,11 +584,13 @@ html:not(.desktop) .app-only{display:none!important}
         </div>
         <div class="fields">
           <label class="f full">System<select id="fPlatform" required></select></label>
+          <p class="gamemeta full" id="pasteHint" style="margin-top:-6px">Got a pile for one system? <button type="button" class="btn sm ghost" id="openPaste">Add a list of games…</button></p>
           <label class="f full" id="otherWrap" hidden>System name<input id="fPlatformOther" placeholder="Type the name of the system"></label>
           <div class="full titlebox">
             <label class="f">Title<input id="fTitle" required placeholder="Start typing to search the database"></label>
             <div class="sugg" id="sugg" hidden></div>
             <p class="gamemeta" id="fMeta"></p>
+            <div class="dupwarn" id="dupWarn" hidden></div>
           </div>
           <div class="full dbextra" id="dbExtra" hidden></div>
           <label class="f">Region
@@ -570,6 +605,7 @@ html:not(.desktop) .app-only{display:none!important}
             </select></label>
           <label class="f" id="storeWrap" hidden>Store
             <select id="fStore"><option>GOG</option><option>Steam</option><option>Epic Games Store</option><option>PlayStation Store</option><option>Nintendo eShop</option><option>Xbox / Microsoft Store</option><option>itch.io</option><option>Other</option></select></label>
+          <label class="wishrow full"><input type="checkbox" id="fWish"> On my wishlist <small>I want this but don't own it yet</small></label>
           <label class="f">Condition
             <select id="fCond"><option>Mint</option><option>Very good</option><option selected>Good</option><option>Fair</option><option>Poor</option></select></label>
           <label class="f">Date acquired<input id="fDate" type="date"></label>
@@ -1066,7 +1102,7 @@ function loadPlatforms(plats,onProgress){
             const plat=tag(b,"Platform");if(!wantSet.has(plat))continue;
             const g={id:tag(b,"DatabaseID"),title:tag(b,"Name"),platform:plat,overview:tag(b,"Overview"),
               year:(tag(b,"ReleaseDate")||tag(b,"ReleaseYear")).slice(0,4),developer:tag(b,"Developer"),publisher:tag(b,"Publisher"),genre:tag(b,"Genres"),
-              players:tag(b,"MaxPlayers"),coop:tag(b,"Cooperative")==="true",esrb:tag(b,"ESRB"),crating:tag(b,"CommunityRating"),cratingN:tag(b,"CommunityRatingCount"),video:tag(b,"VideoURL"),wiki:tag(b,"WikipediaURL"),
+              players:tag(b,"MaxPlayers"),coop:tag(b,"Cooperative")==="true",esrb:tag(b,"ESRB"),crating:tag(b,"CommunityRating"),cratingN:tag(b,"CommunityRatingCount"),video:tag(b,"VideoURL"),wiki:tag(b,"WikipediaURL"),rtype:tag(b,"ReleaseType"),
               names:[],covers:[],pics:[]};
             g.names.push(g.title);byId.set(g.id,g);out[plat].push(g);
           }else if(byId.size){
@@ -1106,7 +1142,9 @@ async function dbSearch(plat,q,region,limit=8){
     for(const k of g.norms){let t;if(!k)continue;if(k===n)t=0;else if(k.startsWith(n))t=1;else if(k.includes(n))t=2;else if(k.length>=5&&n.includes(k))t=2.5;else if(words.length>1&&words.every(w=>k.includes(w)))t=3;else continue;if(t<s)s=t}
     if(s<9)res.push({g,score:s});
   }
-  return res.sort((a,b)=>a.score-b.score||(b.g.covers.length>0)-(a.g.covers.length>0)||a.g.title.length-b.g.title.length||a.g.title.localeCompare(b.g.title)).slice(0,limit);
+  // On a tie, real releases come before ROM hacks, homebrew, DLC and unreleased games.
+  const odd=g=>/hack|homebrew|dlc|unreleased|early access/i.test(g.rtype||"")?1:0;
+  return res.sort((a,b)=>a.score-b.score||odd(a.g)-odd(b.g)||(b.g.covers.length>0)-(a.g.covers.length>0)||a.g.title.length-b.g.title.length||a.g.title.localeCompare(b.g.title)).slice(0,limit);
 }
 
 /* ---------- ZXDB (ZX Spectrum and ZX81), via the open ZXInfo API ---------- */
@@ -1208,11 +1246,13 @@ function searchHit(q,fields,plat){
   const words=q.split(/\s+/).filter(Boolean);
   return words.length>1&&words.every(w=>{const k=skey(w);return !k||flat.includes(k)||(SYS_ALIASES[k]&&plat===SYS_ALIASES[k])});
 }
+const ownedGames=()=>games.filter(g=>!g.wish);
 function filtered(){
   const q=state.q.trim().toLowerCase();
   const nCopy={},plats={};
-  games.forEach(g=>{nCopy[ckey(g)]=(nCopy[ckey(g)]||0)+1;(plats[tkey(g)]=plats[tkey(g)]||new Set()).add(g.platform)});
-  const list=games.filter(g=>(!state.plat||g.platform===state.plat)
+  const pool=state.show==="wish"?games.filter(g=>g.wish):ownedGames();
+  pool.forEach(g=>{nCopy[ckey(g)]=(nCopy[ckey(g)]||0)+1;(plats[tkey(g)]=plats[tkey(g)]||new Set()).add(g.platform)});
+  const list=pool.filter(g=>(!state.plat||g.platform===state.plat)
     &&(state.show!=="dupes"||nCopy[ckey(g)]>1)
     &&(state.show!=="multi"||plats[tkey(g)].size>1)
     &&(state.show!=="nocover"||!g.cover)
@@ -1234,13 +1274,15 @@ function render(){
   syncModeUI();
   $("sort").value=state.sort;$("show").value=state.show;
   $("vGrid").setAttribute("aria-pressed",state.view==="grid");$("vList").setAttribute("aria-pressed",state.view==="list");
-  const plats={};games.forEach(g=>plats[g.platform]=(plats[g.platform]||0)+1);
-  $("cGames").textContent=games.length;$("cPlat").textContent=Object.keys(plats).length;
-  $("cCib").textContent=games.filter(g=>g.complete==="CIB"||g.complete==="Sealed").length;
-  $("cDup").textContent=games.length-new Set(games.map(ckey)).size;
+  const own=ownedGames(),pool=state.show==="wish"?games.filter(g=>g.wish):own;
+  const ownPlats=new Set(own.map(g=>g.platform));
+  $("cGames").textContent=own.length;$("cPlat").textContent=ownPlats.size;
+  $("cCib").textContent=own.filter(g=>g.complete==="CIB"||g.complete==="Sealed").length;
+  $("cDup").textContent=own.length-new Set(own.map(ckey)).size;
+  const plats={};pool.forEach(g=>plats[g.platform]=(plats[g.platform]||0)+1);
   const names=Object.keys(plats).sort((a,b)=>a.localeCompare(b));
   if(state.plat&&!plats[state.plat])state.plat="";
-  $("chips").innerHTML=names.length<2?"":[`<button class="chip" data-p="" aria-pressed="${!state.plat}">All<small>${games.length}</small></button>`].concat(names.map(p=>`<button class="chip" data-p="${esc(p)}" aria-pressed="${state.plat===p}">${esc(p)}<small>${plats[p]}</small></button>`)).join("");
+  $("chips").innerHTML=names.length<2?"":[`<button class="chip" data-p="" aria-pressed="${!state.plat}">All<small>${pool.length}</small></button>`].concat(names.map(p=>`<button class="chip" data-p="${esc(p)}" aria-pressed="${state.plat===p}">${esc(p)}<small>${plats[p]}</small></button>`)).join("");
   updatePlatList();
   const v=$("view");
   if(!games.length){
@@ -1249,18 +1291,18 @@ function render(){
   }
   drawLists();drawSelBar();$("group").value=state.group;
   const list=filtered();
-  if(!list.length){v.innerHTML=`<div class="empty"><h2>No matches</h2><p>Nothing matches that search or filter.</p></div>`;return}
+  if(!list.length){v.innerHTML=state.show==="wish"&&!pool.length?`<div class="empty"><h2>Your wishlist is empty</h2><p>Add a game you're after and tick <b>On my wishlist</b>. In Collector mode, click a missing game to add it.</p></div>`:`<div class="empty"><h2>No matches</h2><p>Nothing matches that search or filter.</p></div>`;return}
   const byTitle={};games.forEach(g=>(byTitle[tkey(g)]=byTitle[tkey(g)]||[]).push(g.platform));
   const others=g=>{const all=byTitle[tkey(g)]||[];const o=[...new Set(all.filter(p=>p!==g.platform))];const n=all.filter(p=>p===g.platform).length;
     return (n>1?`<span class="tag multi">×${n} copies</span>`:"")+(o.length?`<span class="tag multi" title="Also on ${esc(o.join(", "))}">+${o.length} system${o.length>1?"s":""}</span>`:"")};
   const tagFor=c=>c==="CIB"?'<span class="tag cib">CIB</span>':c==="Sealed"?'<span class="tag sealed">Sealed</span>':c==="Digital"?'<span class="tag digital">Digital</span>':`<span class="tag">${esc(c||"Loose")}</span>`;
   const sel=state.selecting;v.classList.toggle("selecting",sel);
-  const card=g=>`<button class="card${sel&&selected.has(g.id)?" sel":""}" data-id="${esc(g.id)}"${sel?` aria-pressed="${selected.has(g.id)}"`:""}${g.description?` title="${esc(g.description.slice(0,300))}"`:""}>
+  const card=g=>`<button class="card${g.wish?" wishcard":""}${sel&&selected.has(g.id)?" sel":""}" data-id="${esc(g.id)}"${sel?` aria-pressed="${selected.has(g.id)}"`:""}${g.description?` title="${esc(g.description.slice(0,300))}"`:""}>
       <span class="plat">${esc(g.platform)}</span><span class="tick" aria-hidden="true">✓</span>
       <span class="cover"><span class="ph">${esc(g.title)}</span>${coverImg(g.cover,g.coverWeb)}</span>
-      <span class="meta"><h3>${esc(g.title)}</h3><span class="tags">${tagFor(g.complete)}${g.complete==="Digital"&&g.store?`<span class="tag">${esc(g.store)}</span>`:`<span class="tag">${esc(g.region||"")}</span>`}${g.year?`<span class="tag">${esc(g.year)}</span>`:""}${g.played==="Playing"||g.played==="Finished"?`<span class="tag ${g.played==="Finished"?"cib":""}">${esc(g.played)}</span>`:""}${g.rating?`<span class="tag stars">${"★".repeat(g.rating)}</span>`:""}${others(g)}${(g.tags||[]).slice(0,3).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</span></span>
+      <span class="meta"><h3>${esc(g.title)}</h3><span class="tags">${g.wish?'<span class="tag wish">♥ Wanted</span>':tagFor(g.complete)}${g.complete==="Digital"&&g.store?`<span class="tag">${esc(g.store)}</span>`:`<span class="tag">${esc(g.region||"")}</span>`}${g.year?`<span class="tag">${esc(g.year)}</span>`:""}${g.played==="Playing"||g.played==="Finished"?`<span class="tag ${g.played==="Finished"?"cib":""}">${esc(g.played)}</span>`:""}${g.rating?`<span class="tag stars">${"★".repeat(g.rating)}</span>`:""}${others(g)}${(g.tags||[]).slice(0,3).map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}</span></span>
     </button>`;
-  const row=g=>`<tr class="row${sel&&selected.has(g.id)?" sel":""}" data-id="${esc(g.id)}" tabindex="0">${sel?`<td class="tk">${selected.has(g.id)?"✓":""}</td>`:""}<td><div class="thumb">${coverImg(g.cover,g.coverWeb)}</div></td><td><b>${esc(g.title)}</b> ${others(g)}${(g.tags||[]).map(t=>` <span class="tag">#${esc(t)}</span>`).join("")}</td><td>${esc(g.platform)}</td><td>${esc(g.year||"")}</td><td>${esc(g.publisher||"")}</td><td>${esc(g.region)}</td><td>${tagFor(g.complete)}${g.store?` <span class="tag">${esc(g.store)}</span>`:""}</td><td>${esc(g.complete==="Digital"?"":g.cond||"")}</td><td>${esc(g.played||"")}</td><td class="stars">${g.rating?"★".repeat(g.rating):""}</td><td>${esc(g.location||"")}</td></tr>`;
+  const row=g=>`<tr class="row${sel&&selected.has(g.id)?" sel":""}" data-id="${esc(g.id)}" tabindex="0">${sel?`<td class="tk">${selected.has(g.id)?"✓":""}</td>`:""}<td><div class="thumb">${coverImg(g.cover,g.coverWeb)}</div></td><td><b>${esc(g.title)}</b> ${g.wish?'<span class="tag wish">♥ Wanted</span> ':""}${others(g)}${(g.tags||[]).map(t=>` <span class="tag">#${esc(t)}</span>`).join("")}</td><td>${esc(g.platform)}</td><td>${esc(g.year||"")}</td><td>${esc(g.publisher||"")}</td><td>${esc(g.region)}</td><td>${tagFor(g.complete)}${g.store?` <span class="tag">${esc(g.store)}</span>`:""}</td><td>${esc(g.complete==="Digital"?"":g.cond||"")}</td><td>${esc(g.played||"")}</td><td class="stars">${g.rating?"★".repeat(g.rating):""}</td><td>${esc(g.location||"")}</td></tr>`;
   const groups=state.group?groupList(list,state.group):null;
   const ncol=sel?12:11;
   if(state.view==="grid"){
@@ -1302,7 +1344,7 @@ function openEdit(g,keep){
   const k=keep||{};
   $("fTitle").value=g?.title||"";setPlat(g?.platform||k.platform||state.plat||(state.mode==="games"&&ls.get("lastAddPlat"))||"");
   $("fRegion").value=g?.region||k.region||"PAL";$("fComplete").value=g?.complete||k.complete||"Loose";
-  $("fCond").value=g?.cond||k.cond||"Good";$("fStore").value=g?.store||k.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||k.location||"";$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
+  $("fCond").value=g?.cond||k.cond||"Good";$("fStore").value=g?.store||k.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||k.location||"";$("fWish").checked=!!(g?g.wish:k.wish);$("pasteHint").hidden=!!g;$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
   $("fDesc").value=g?.description||"";$("descCredit").textContent=g?.dbId?srcCredit(g.dbId):"";setMeta(g);
   setDrop("");if(g?.cover)coverURL(g.cover).then(u=>{if(editing===g&&u&&!pending)setDrop(u)});
   showAlts();setNote(!dbHandle?"No game database chosen, so box art won't be found automatically. Set it up under Backup & tools.":"");
@@ -1315,7 +1357,26 @@ function openEdit(g,keep){
   $("editScrim").hidden=false;
   setTimeout(()=>(platVal()?$("fTitle"):$("fPlatform")).focus(),30);
   if(platVal()&&dbHandle)loadPlatforms([platVal()]).catch(()=>{});
+  checkDupe();
 }
+// "You've already got this": checked as you type the title or change the system
+function checkDupe(){
+  const box=$("dupWarn"),plat=platVal(),t=norm($("fTitle").value);
+  if(!plat||t.length<2){box.hidden=true;return}
+  const same=games.filter(x=>x!==editing&&x.platform===plat&&(norm(x.title)===t||(picked&&x.dbId&&String(x.dbId)===String(picked.id))));
+  const own=same.filter(x=>!x.wish),wish=same.filter(x=>x.wish);
+  const HAVE={Loose:"loose",Boxed:"boxed",CIB:"complete in box",Sealed:"sealed",Digital:"digital"};
+  if(own.length){
+    const x=own[0];const bits=[HAVE[x.complete]||x.complete,x.region,x.location&&"kept in "+x.location].filter(Boolean).join(", ");
+    box.className="dupwarn have";box.innerHTML=`<span>⚠ <b>You've already got ${own.length>1?own.length+" copies of this":"this"}</b> on ${esc(plat)}${own.length===1&&bits?` (${esc(bits)})`:""}.${editing?"":" Saving adds another copy."}</span><button type="button" class="btn sm" data-dupe="${esc(x.id)}">Open it</button>`;
+  }else if(wish.length&&!$("fWish").checked){
+    box.className="dupwarn";box.innerHTML=`<span>♥ <b>This is on your wishlist.</b> Got it at last? Open the wishlist entry and untick “On my wishlist”.</span><button type="button" class="btn sm" data-dupe="${esc(wish[0].id)}">Open it</button>`;
+  }else{box.hidden=true;return}
+  box.hidden=false;
+}
+$("dupWarn").onclick=e=>{const b=e.target.closest("[data-dupe]");if(!b)return;const g=games.find(x=>x.id===b.dataset.dupe);if(g){closeEdit();openEdit(g)}};
+let dupeTimer=null;$("fTitle").addEventListener("input",()=>{clearTimeout(dupeTimer);dupeTimer=setTimeout(checkDupe,200)});
+$("fWish").onchange=checkDupe;
 function closeEdit(){lookupOn=false;$("editScrim").hidden=true;closeLightbox();if(pending?.preview)URL.revokeObjectURL(pending.preview);pending=null;picked=null;$("sugg").hidden=true}
 $("editClose").onclick=closeEdit;$("editCancel").onclick=closeEdit;
 $("editScrim").onmousedown=e=>{if(e.target===$("editScrim"))closeEdit()};
@@ -1342,7 +1403,7 @@ function applyMatch(g,auto){
   lookupOn=false;
   $("fTitle").value=g.title;$("sugg").hidden=true;picked=g;
   if(g.overview&&(!$("fDesc").value.trim()||auto!=="keepdesc"))$("fDesc").value=g.overview;
-  $("descCredit").textContent=srcCredit(g.id);setMeta(g);showDbExtras(g);
+  $("descCredit").textContent=srcCredit(g.id);setMeta(g);showDbExtras(g);checkDupe();
   alts=sortCovers(g,$("fRegion").value);altIdx=0;
   if(alts.length){useAlt(0);setNote(auto?(g.source==="zxdb"?"Cover found in ZXDB.":"Box art and description found."):(g.source==="zxdb"?"Cover from ZXDB, the Spectrum database.":"Box art from the LaunchBox Games Database."),true)}
   else setNote("The database has this game but no front box picture. Drop one in if you have it.");
@@ -1406,7 +1467,7 @@ $("fPlatform").onchange=()=>{
   $("otherWrap").hidden=$("fPlatform").value!=="__other";if(!$("otherWrap").hidden&&!$("fPlatformOther").value){$("fPlatformOther").focus();return}
   const plat=platVal();if(dbHandle&&plat)loadPlatforms([plat],p=>setNote(`Loading ${plat} from the database… ${Math.round(p*100)}%`)).then(()=>{if($("lbNote").textContent.startsWith("Loading"))setNote("")}).catch(()=>{});
   if(!editing||editing.platform!==plat){if(pending?.preview)URL.revokeObjectURL(pending.preview);pending=null;picked=null;alts=[];showAlts();if(!inheritCover)setDrop("")}
-  autoCheck();
+  autoCheck();checkDupe();
 };
 $("fRegion").onchange=()=>{if(picked&&alts.length&&pending?.url){alts=sortCovers(picked,$("fRegion").value);useAlt(0)}};
 
@@ -1460,9 +1521,10 @@ $("editForm").onsubmit=async e=>{
     const now=Date.now(), id=editing?.id||newId();
     const g={...(editing||{}),id,
       title:$("fTitle").value.trim(),platform:platVal(),region:$("fRegion").value,
-      complete:$("fComplete").value,cond:$("fComplete").value==="Digital"?"":$("fCond").value,store:$("fComplete").value==="Digital"?$("fStore").value:"",acquired:$("fDate").value||null,notes:$("fNotes").value.trim(),location:$("fLoc").value.trim(),played:$("fPlayed").value,rating:+$("fStars").dataset.r||0,tags:parseTags($("fTags").value),
+      complete:$("fComplete").value,cond:$("fComplete").value==="Digital"?"":$("fCond").value,store:$("fComplete").value==="Digital"?$("fStore").value:"",acquired:$("fDate").value||null,notes:$("fNotes").value.trim(),location:$("fLoc").value.trim(),played:$("fPlayed").value,rating:+$("fStars").dataset.r||0,tags:parseTags($("fTags").value),wish:$("fWish").checked,
       description:$("fDesc").value.trim(),cover:editing?.cover||inheritCover||null,
       createdAt:editing?.createdAt||now,updatedAt:now};
+    if(!g.wish)delete g.wish;
     if(inheritCover&&editing==null){const src=games.find(x=>x.cover===inheritCover);if(src){for(const k of ["dbId","year","developer","publisher","genre"])if(src[k]&&!g[k])g[k]=src[k]}}
     // Last check if Save was clicked straight after typing
     if(!picked&&!pending&&(dbHandle||isZx(g.platform))&&(!g.cover||!g.description)&&!removeCoverFlag){
@@ -1480,8 +1542,8 @@ $("editForm").onsubmit=async e=>{
     const more=await addOtherSystems(g,picked?.names);
     const was=!!editing;if(!was)ls.set("lastAddPlat",g.platform);
     closeEdit();render();scheduleSave();
-    if(next&&!was){openEdit(null,{platform:g.platform,region:g.region,complete:g.complete,cond:g.cond,store:g.store,location:g.location});toast(`Added ${g.title||"it"}. Next ${g.platform} game…`)}
-    else toast(more?`Saved on ${more+1} systems`:was?"Game updated":"Added to your library");
+    if(next&&!was){openEdit(null,{platform:g.platform,region:g.region,complete:g.complete,cond:g.cond,store:g.store,location:g.location,wish:g.wish});toast(`Added ${g.title||"it"}${g.wish?" to your wishlist":""}. Next ${g.platform} game…`)}
+    else toast(more?`Saved on ${more+1} systems`:was?"Game updated":g.wish?"Added to your wishlist":"Added to your library");
   }catch(err){toast("Couldn't save: "+err.message)}
   finally{btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t||"Save game"})}
 };
@@ -1554,13 +1616,13 @@ function zipStore(files,type){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type});
 }
-const XCOLS=[["title","Title",34],["platform","System",26],["year","Year",7],["publisher","Publisher",22],["developer","Developer",22],["genre","Genre",16],["region","Region",9],["complete","What I have",13],["store","Store",14],["cond","Condition",11],["acquired","Date acquired",13],["location","Where it's kept",16],["played","Played",11],["rating","Rating",7],["tags","Tags",18],["notes","Notes",30],["description","About the game",60]];
+const XCOLS=[["title","Title",34],["platform","System",26],["year","Year",7],["publisher","Publisher",22],["developer","Developer",22],["genre","Genre",16],["region","Region",9],["complete","What I have",13],["store","Store",14],["cond","Condition",11],["acquired","Date acquired",13],["location","Where it's kept",16],["played","Played",11],["rating","Rating",7],["tags","Tags",18],["wish","Wishlist",9],["notes","Notes",30],["description","About the game",60]];
 function sortedGames(){return [...games].sort((a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title))}
 function buildXlsx(){
   const x=s=>String(s??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
   const label={CIB:"Complete in box",Boxed:"Boxed",Loose:"Loose",Sealed:"Sealed",Digital:"Digital"};
-  const rows=[XCOLS.map(c=>c[1])].concat(sortedGames().map(g=>XCOLS.map(c=>c[0]==="complete"?(label[g.complete]||g.complete||""):Array.isArray(g[c[0]])?g[c[0]].join(", "):g[c[0]]??"")));
+  const rows=[XCOLS.map(c=>c[1])].concat(sortedGames().map(g=>XCOLS.map(c=>c[0]==="wish"?(g.wish?"Yes":""):c[0]==="complete"?(label[g.complete]||g.complete||""):Array.isArray(g[c[0]])?g[c[0]].join(", "):g[c[0]]??"")));
   const cell=(v,r,c,head)=>`<c r="${col(c)}${r}" t="inlineStr"${head?' s="1"':' s="2"'}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
   const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
@@ -1636,7 +1698,7 @@ async function coverBytes(g){
 }
 async function buildPdf(onProgress,opts){
   const W=595.28,H=841.89,M=36,cols=4,gap=14,cw=(W-2*M-gap*(cols-1))/cols,ch=cw*4/3,capH=34,rowH=ch+capH+8;
-  const glist=opts?.list||sortedGames(),enc=new TextEncoder();
+  const glist=opts?.list||sortedGames().filter(g=>!g.wish),enc=new TextEncoder();
   const list=opts?glist:[...glist,...hwSorted().map(h=>({_hw:1,platform:"Hardware",title:hwName(h)+(h.model&&h.platform?" ("+h.platform+")":""),cover:h.photo,meta:[h.type,h.region,h.works].filter(Boolean).join(" · ")}))];
   const objs=[];const add=v=>{objs.push(v);return objs.length+2}; // ids 1 and 2 are the catalog and page tree
   const F1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
@@ -1718,11 +1780,11 @@ async function saveExport(name,blob,desc,mime,ext,statusId){
 }
 
 /* ---------- tools ---------- */
-const COLS=[["title","Title"],["platform","System"],["year","Year"],["publisher","Publisher"],["genre","Genre"],["region","Region"],["complete","What I have"],["store","Store"],["cond","Condition"],["acquired","Date acquired"],["location","Where it's kept"],["played","Played"],["rating","Rating"],["tags","Tags"],["notes","Notes"],["description","About the game"],["cover","Cover"]];
+const COLS=[["title","Title"],["platform","System"],["year","Year"],["publisher","Publisher"],["genre","Genre"],["region","Region"],["complete","What I have"],["store","Store"],["cond","Condition"],["acquired","Date acquired"],["location","Where it's kept"],["played","Played"],["rating","Rating"],["tags","Tags"],["wish","Wishlist"],["notes","Notes"],["description","About the game"],["cover","Cover"]];
 function toCSV(){
   const q=v=>{v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[...games].sort((a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title));
-  return [COLS.map(c=>c[1]).join(",")].concat(rows.map(g=>COLS.map(c=>q(Array.isArray(g[c[0]])?g[c[0]].join(", "):g[c[0]])).join(","))).join("\r\n");
+  return [COLS.map(c=>c[1]).join(",")].concat(rows.map(g=>COLS.map(c=>c[0]==="wish"?(g.wish?"Yes":""):q(Array.isArray(g[c[0]])?g[c[0]].join(", "):g[c[0]])).join(","))).join("\r\n");
 }
 function setStatus(id,msg,kind){const el=$(id);el.className="status"+(kind?" "+kind:"");el.textContent=msg}
 async function refreshTools(){
@@ -1890,7 +1952,7 @@ function normDate(v){
   const t=Date.parse(s);return isNaN(t)?null:new Date(t).toISOString().slice(0,10)}
 const HEAD_MAP=[["title",/^(title|game|gamename|gametitle|name)$/],["platform",/^(system|platform|console|machine|computer)$/],["region",/^region$/],
   ["complete",/^(whatihave|whatyouhave|have|completeness|contents|cib|boxed|type)$/],["cond",/^(condition|grade)$/],["store",/^(store|shop|digitalstore)$/],
-  ["acquired",/^(dateacquired|acquired|date|purchased|datepurchased|bought|datebought)$/],["copies",/^(copies|quantity|qty|count|howmany)$/],["notes",/^(notes|note|comments|comment)$/],["location",/^(location|where|whereitskept|whereitis|shelf|storage|stored|storedin|kept)$/],["played",/^(played|playstatus|status|progress|beaten)$/],["rating",/^(rating|stars|myrating|score)$/],["tags",/^(tags?|labels?|lists?)$/],
+  ["acquired",/^(dateacquired|acquired|date|purchased|datepurchased|bought|datebought)$/],["copies",/^(copies|quantity|qty|count|howmany)$/],["notes",/^(notes|note|comments|comment)$/],["location",/^(location|where|whereitskept|whereitis|shelf|storage|stored|storedin|kept)$/],["played",/^(played|playstatus|status|progress|beaten)$/],["rating",/^(rating|stars|myrating|score)$/],["tags",/^(tags?|labels?|lists?)$/],["wish",/^(wish ?list|wanted|want(ed)? ?it)$/],
   ["description",/^(aboutthegame|description|about|overview)$/],["year",/^(year|releaseyear|released)$/],["publisher",/^publisher$/],["developer",/^developer$/],["genre",/^genres?$/]];
 function parseCSVText(text){
   text=text.replace(/^﻿/,"");
@@ -1944,7 +2006,7 @@ function rowsToGames(rows){
     const g={title,platform:sys.name,region:normRegion(get(r,"region")),complete:have,cond:have==="Digital"?"":normCond(get(r,"cond")),store:have==="Digital"?normStore(get(r,"store")):"",
       acquired:normDate(get(r,"acquired")),notes:String(get(r,"notes")||"").trim(),description:String(get(r,"description")||"").trim()};
     for(const k of ["year","publisher","developer","genre"]){const v=String(get(r,k)||"").trim();if(v)g[k]=v}
-    {const v=String(get(r,"location")||"").trim();if(v)g.location=v;const pl=normPlayed(get(r,"played"));if(pl)g.played=pl;const rt=normRating(get(r,"rating"));if(rt)g.rating=rt;const tg=parseTags(get(r,"tags"));if(tg.length)g.tags=tg}
+    {const v=String(get(r,"location")||"").trim();if(v)g.location=v;const pl=normPlayed(get(r,"played"));if(pl)g.played=pl;const rt=normRating(get(r,"rating"));if(rt)g.rating=rt;const tg=parseTags(get(r,"tags"));if(tg.length)g.tags=tg;if(/^(y|yes|true|1|x|✓|wanted?)$/i.test(String(get(r,"wish")||"").trim()))g.wish=true}
     const n=Math.max(1,Math.min(50,parseInt(get(r,"copies"))||1));
     out.push({g,n})}
   return {list:out,unknown,examples,noSystem:out.filter(x=>!x.g.platform).length};
@@ -2097,7 +2159,7 @@ function syncModeUI(){
   if($("show").dataset.mode!==want){
     $("show").dataset.mode=want;
     $("show").innerHTML=hw?`<option value="all">All hardware</option>${HW_TYPES.map(t=>`<option value="t:${t}">${t==="Accessory"?"Accessories":t+"s"}</option>`).join("")}<option value="w:fix">Needs repair or not working</option><option value="w:untested">Untested</option><option value="boxed">Boxed or complete</option>`
-      :`<option value="all">All games</option><option value="dupes">Duplicate copies</option><option value="multi">On several systems</option><option value="physical">Physical only</option><option value="digital">Digital only</option><option value="nocover">Missing box art</option><option value="backlog">Not played yet</option><option value="playing">Playing</option><option value="finished">Finished</option><option value="rated">Rated 4★ or more</option>`;
+      :`<option value="all">All games</option><option value="dupes">Duplicate copies</option><option value="multi">On several systems</option><option value="physical">Physical only</option><option value="digital">Digital only</option><option value="nocover">Missing box art</option><option value="backlog">Not played yet</option><option value="playing">Playing</option><option value="finished">Finished</option><option value="rated">Rated 4★ or more</option><option value="wish">Wishlist (games you want)</option>`;
   }
   $("show").value=hw?state.hwShow:state.show;
   const so=$("sort").options;const sl=hw?["Name A–Z","System","Date acquired","Recently added"]:["Title A–Z","System","Year","Recently added"];for(let i=0;i<so.length&&i<4;i++)so[i].textContent=sl[i];
@@ -2229,7 +2291,8 @@ function setGames(set,list){
 }
 // Which of the set's games you own: linked by database ID first, then by title on the same system.
 function ownership(set,members){
-  const mine=games.filter(g=>g.platform===set.platform);
+  const mine=games.filter(g=>g.platform===set.platform&&!g.wish);
+  const wanted=new Map();{const wl=games.filter(g=>g.platform===set.platform&&g.wish);for(const m of members){const w=wl.find(g=>(g.dbId&&String(g.dbId)===String(m.id))||m.norms.includes(norm(g.title)));if(w)wanted.set(m.id,w)}}
   const byId=new Map(),byNorm=new Map();
   for(const g of mine){if(g.dbId)byId.set(String(g.dbId),g);const k=norm(g.title);if(k&&!byNorm.has(k))byNorm.set(k,g)}
   const owned=new Map(),used=new Set();
@@ -2247,7 +2310,7 @@ function ownership(set,members){
       if(m.norms.some(n=>n.length>=4&&(n.startsWith(k)||k.startsWith(n)||n.includes(k)||k.includes(n)))){check.push({g,m});break}
     }
   }
-  return {owned,check};
+  return {owned,check,wanted};
 }
 function scoreOf(n,total){const pct=total?Math.floor(n/total*100):0;const badge=COL_BADGES.find(b=>pct>=b[0]);return {pct,badge}}
 const colCache=new Map(); // set id -> {members,owned,check}
@@ -2310,12 +2373,13 @@ async function renderCol(){
   if(!list.length)body=`<div class="empty"><h2>No matches</h2><p>Nothing in this set matches that search or filter.</p></div>`;
   else if(state.view==="grid"){
     body=`<div class="grid">${list.map(m=>{const g=d.owned.get(m.id);const c=m.covers.length?imgURL(sortCovers(m,g?.region||"PAL")[0].file):"";
-      return `<button class="card ${g?"own":"miss"}" data-m="${esc(m.id)}" title="${esc(g?"You own this. Click to open it.":"Missing. Click to add it to your library.")}">
-      <span class="plat">${g?"✓ Owned":"Missing"}</span>
+      const w=!g&&d.wanted?.get(m.id);
+      return `<button class="card ${g?"own":"miss"}" data-m="${esc(m.id)}" title="${esc(g?"You own this. Click to open it.":w?"On your wishlist. Click to open it.":"Missing. Click to add it to your library or wishlist.")}">
+      <span class="plat">${g?"✓ Owned":w?"♥ Wanted":"Missing"}</span>
       <span class="cover"><span class="ph">${esc(m.title)}</span>${g&&g.cover?coverImg(g.cover,g.coverWeb):(c?coverImg(c):"")}</span>
       <span class="meta"><h3>${esc(m.title)}</h3><span class="tags">${m.year?`<span class="tag">${esc(m.year)}</span>`:""}${cur.by!=="publisher"&&m.publisher?`<span class="tag">${esc(m.publisher)}</span>`:""}${g?'<span class="tag cib">Owned</span>':""}</span></span></button>`}).join("")}</div>`;
   }else{
-    body=`<div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>Year</th><th>Publisher</th><th>Developer</th></tr></thead><tbody>${list.map(m=>{const g=d.owned.get(m.id);return `<tr class="row ${g?"own":"miss"}" data-m="${esc(m.id)}" tabindex="0"><td>${g?'<span class="tag cib">✓ Owned</span>':'<span class="tag">Missing</span>'}</td><td><b>${esc(m.title)}</b></td><td>${esc(m.year||"")}</td><td>${esc(m.publisher||"")}</td><td>${esc(m.developer||"")}</td></tr>`}).join("")}</tbody></table></div>`;
+    body=`<div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>Year</th><th>Publisher</th><th>Developer</th></tr></thead><tbody>${list.map(m=>{const g=d.owned.get(m.id);return `<tr class="row ${g?"own":"miss"}" data-m="${esc(m.id)}" tabindex="0"><td>${g?'<span class="tag cib">✓ Owned</span>':d.wanted?.get(m.id)?'<span class="tag wish">♥ Wanted</span>':'<span class="tag">Missing</span>'}</td><td><b>${esc(m.title)}</b></td><td>${esc(m.year||"")}</td><td>${esc(m.publisher||"")}</td><td>${esc(m.developer||"")}</td></tr>`}).join("")}</tbody></table></div>`;
   }
   v.innerHTML=head+checkHtml+body;hydrate(v);wireColHead(cur,d);
 }
@@ -2343,10 +2407,10 @@ function wireColHead(cur,d){
 function openColMember(id){
   const cur=sets.find(s=>s.id===state.colSet);const d=cur&&colCache.get(cur.id);if(!d)return;
   const m=d.members.find(x=>String(x.id)===String(id));if(!m)return;
-  const g=d.owned.get(m.id);
+  const g=d.owned.get(m.id)||d.wanted?.get(m.id);
   if(g){openEdit(g);return}
   openEdit(null);setPlat(cur.platform);applyMatch(m);
-  setNote("Not in your library yet. Set what you have and click Save game to add it.",true);
+  setNote("Not in your library yet. Set what you have and click Save game to add it, or tick On my wishlist.",true);
 }
 /* new / edit set */
 let colPlatList=[];
@@ -2441,7 +2505,7 @@ $("mCol").onclick=()=>{state.mode="col";ls.set("mode","col");state.q="";$("q").v
 
 /* ---------- New version check ---------- */
 // Once a day the app asks GitHub for the newest release and shows a banner if there's a newer version.
-const APP_VERSION="1.7.1";
+const APP_VERSION="1.7.2";
 document.querySelectorAll(".appver").forEach(e=>e.textContent=APP_VERSION);
 const verNum=v=>String(v||"").replace(/^v/i,"").split(".").map(n=>parseInt(n,10)||0);
 function isNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
@@ -2685,7 +2749,7 @@ $("bulkDelYes").onclick=async()=>{
 let randLast=null,randPick=null;
 function randPool(){
   const from=$("randFrom").value;
-  const base=from==="shown"?filtered():games;
+  const base=(from==="shown"?filtered():games).filter(g=>!g.wish);
   return base.filter(g=>from==="backlog"?(g.played==="Not played"||!g.played):from==="playing"?g.played==="Playing":from==="unfinished"?g.played!=="Finished":true);
 }
 function randRoll(){
@@ -2710,6 +2774,81 @@ $("randPlay").onclick=()=>{if(!randPick)return;randPick.played="Playing";randPic
 $("randClose").onclick=()=>$("randScrim").hidden=true;
 $("randScrim").onmousedown=e=>{if(e.target===$("randScrim"))$("randScrim").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;for(const id of ["randScrim","bulkScrim","listScrim"])if(!$(id).hidden){$(id).hidden=true;e.stopImmediatePropagation();return}},true);
+
+/* ---------- Add a list of games for one system ---------- */
+let pasteRows=[],pasteBusy=false;
+function pasteStep(n){$("pStep1").hidden=n!==1;$("pStep2").hidden=n!==2;$("pFind").hidden=n!==1;$("pAdd").hidden=n!==2;$("pBack").hidden=n!==2;$("pStatus").textContent=""}
+function openPaste(){
+  const sel=$("pPlat");sel.innerHTML=$("fPlatform").innerHTML;sel.querySelector('option[value="__other"]')?.remove();
+  sel.value=platVal()||ls.get("lastAddPlat")||"";if(sel.selectedIndex<0)sel.value="";
+  $("pRegion").value=$("fRegion").value;$("pHave").value=$("fComplete").value==="Digital"?"Loose":$("fComplete").value;$("pCond").value=$("fCond").value;$("pLoc").value=$("fLoc").value;$("pWish").checked=$("fWish").checked;
+  const t=$("fTitle").value.trim();$("pText").value=t?t+"\n":"";
+  closeEdit();fillLocations();pasteStep(1);$("pasteScrim").hidden=false;
+  setTimeout(()=>{const ta=$("pText");ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)},30);
+}
+$("openPaste").onclick=openPaste;
+const closePaste=()=>{if(pasteBusy)return;$("pasteScrim").hidden=true};
+$("pasteClose").onclick=closePaste;$("pasteScrim").onmousedown=e=>{if(e.target===$("pasteScrim"))closePaste()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pasteScrim").hidden){e.stopImmediatePropagation();closePaste()}},true);
+$("pBack").onclick=()=>pasteStep(1);
+const pasteThumb=m=>{const c=m&&m.covers?.length?sortCovers(m,$("pRegion").value)[0]:null;return c?`<img src="${esc(imgURL(c.file))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""};
+function drawPaste(){
+  const plat=$("pPlat").value;
+  $("pRows").innerHTML=pasteRows.map((r,i)=>{const m=r.cands[r.pick];
+    return `<tr class="${r.on?"":"off"}" data-r="${i}"><td><input type="checkbox" data-on="${i}"${r.on?" checked":""} aria-label="Add ${esc(r.typed)}"></td><td class="pth">${pasteThumb(m)}</td>
+    <td><select data-pick="${i}" aria-label="Match for ${esc(r.typed)}">${r.cands.map((c,j)=>`<option value="${j}"${j===r.pick?" selected":""}>${esc(c.title)}${c.year?" ("+esc(c.year)+")":""}${c.publisher?" · "+esc(c.publisher):""}</option>`).join("")}<option value="-1"${r.pick<0?" selected":""}>${esc(r.typed)} (as typed, no box art)</option></select>
+    ${r.typed!==(m?.title||r.typed)?`<div class="typed">You typed: ${esc(r.typed)}${r.guess&&m?" · best guess, check it":""}</div>`:""}${r.have?`<div class="typed">⚠ Already in your library${r.have.location?" ("+esc(r.have.location)+")":""}</div>`:r.wishOf?`<div class="typed">♥ On your wishlist</div>`:""}</td></tr>`}).join("");
+  const on=pasteRows.filter(r=>r.on),found=pasteRows.filter(r=>r.pick>=0).length,nomatch=pasteRows.length-found,have=pasteRows.filter(r=>r.have).length,guess=pasteRows.filter(r=>r.guess&&r.pick>=0).length;
+  $("pSummary").innerHTML=`<b>Found ${found} of ${pasteRows.length}</b> in the ${isZx(plat)&&!dbHandle?"ZXDB":"game"} database for ${esc(plat)}. `+(nomatch?`${nomatch} not found, so ${nomatch===1?"it":"they"}'ll be added as typed. `:"")+(guess?`${guess} ${guess===1?"is a best guess":"are best guesses"}, so check ${guess===1?"it":"them"}. `:"")+(have?`${have} already in your library ${have===1?"is":"are"} unticked. `:"")+`Pick a different match from a drop-down if one's wrong.`;
+  $("pAdd").textContent=`Add ${on.length} game${on.length===1?"":"s"}${$("pWish").checked?" to my wishlist":""}`;$("pAdd").disabled=!on.length;
+}
+$("pRows").onchange=e=>{const c=e.target.closest("[data-on]"),p=e.target.closest("[data-pick]");
+  if(c)pasteRows[+c.dataset.on].on=c.checked;
+  if(p){const r=pasteRows[+p.dataset.pick];r.pick=+p.value;r.guess=false;const m=r.cands[r.pick];r.have=findOwned($("pPlat").value,r.typed,m)}
+  drawPaste()};
+function findOwned(plat,typed,m){const n=norm(m?.title||typed),t=norm(typed);return games.find(g=>!g.wish&&g.platform===plat&&(norm(g.title)===n||norm(g.title)===t||(m&&g.dbId&&String(g.dbId)===String(m.id))))||null}
+$("pFind").onclick=async()=>{
+  const plat=$("pPlat").value,region=$("pRegion").value;
+  if(!plat){toast("Choose the system first");$("pPlat").focus();return}
+  const lines=$("pText").value.split(/\r?\n/).map(s=>s.replace(/^\s*(\d+\s*[.)\-:]|[-*•·])\s*/,"").replace(/\t.*$/,"").trim()).filter(Boolean).slice(0,500);
+  if(!lines.length){toast("Type or paste some titles first, one per line");$("pText").focus();return}
+  const b=$("pFind");b.disabled=true;pasteBusy=true;
+  try{
+    if(dbHandle){$("pStatus").textContent=`Reading ${plat} from the game database…`;try{await loadPlatforms([plat],p=>$("pStatus").textContent=`Reading ${plat} from the game database… ${Math.round(p*100)}%`)}catch(e){}}
+    pasteRows=[];const seen=new Map();
+    for(let i=0;i<lines.length;i++){
+      const typed=lines[i];$("pStatus").textContent=`Looking them up… ${i+1} of ${lines.length}`;
+      let r=seen.get(norm(typed));
+      if(!r){r={cands:[],pick:-1};if(dbHandle||isZx(plat)){try{const res=await bothSearch(plat,typed,region,5);r.cands=res.map(x=>x.g);const ex=res.findIndex(x=>x.score===0);r.pick=ex>=0?ex:(res.length&&res[0].score<=3?0:-1);r.guess=ex<0&&r.pick===0;
+        if(ex>=0){const withArt=res.findIndex(x=>x.score===0&&x.g.covers.length);if(withArt>=0)r.pick=withArt}}catch(e){}}seen.set(norm(typed),r)}
+      const m=r.cands[r.pick];const have=findOwned(plat,typed,m);
+      const wishOf=games.find(g=>g.wish&&g.platform===plat&&norm(g.title)===norm(m?.title||typed));
+      pasteRows.push({typed,cands:r.cands,pick:r.pick,guess:r.guess,have,wishOf,on:!have});
+    }
+    pasteStep(2);drawPaste();
+  }finally{b.disabled=false;pasteBusy=false}
+};
+$("pAdd").onclick=async()=>{
+  const plat=$("pPlat").value,region=$("pRegion").value,complete=$("pHave").value,cond=$("pCond").value,location=$("pLoc").value.trim(),wish=$("pWish").checked;
+  const rows=pasteRows.filter(r=>r.on);if(!rows.length)return;
+  const b=$("pAdd");b.disabled=true;$("pBack").disabled=true;pasteBusy=true;
+  const now=Date.now(),added=[];
+  rows.forEach((r,i)=>{const m=r.cands[r.pick];
+    const g={id:newId(),title:m?m.title:r.typed,platform:plat,region,complete,cond,store:"",acquired:null,notes:"",location,played:"",rating:0,tags:[],
+      description:m?.overview||"",cover:null,createdAt:now+i,updatedAt:now};
+    if(wish)g.wish=true;
+    if(m)Object.assign(g,{dbId:m.id,year:m.year||"",developer:m.developer||"",publisher:m.publisher||"",genre:m.genre||""});
+    added.push({g,m})});
+  games.push(...added.map(x=>x.g));ls.set("lastAddPlat",plat);render();scheduleSave();
+  let n=0;
+  try{for(const {g,m} of added){n++;$("pStatus").textContent=`Saving box art… ${n} of ${added.length}`;
+    if(!m||!m.covers?.length)continue;
+    const twin=added.find(x=>x.g!==g&&x.g.cover&&x.m&&x.m.id===m.id);
+    if(twin)g.cover=twin.g.cover;else{g.cover=imgURL(sortCovers(m,region)[0].file);try{await localise(g,m.names)}catch(e){}}
+    if(n%8===0){render();scheduleSave()}}}
+  finally{pasteBusy=false;b.disabled=false;$("pBack").disabled=false;$("pasteScrim").hidden=true;render();scheduleSave()}
+  toast(`Added ${added.length} ${plat} game${added.length===1?"":"s"}${wish?" to your wishlist":""}`);
+};
 
 $("dlDb").onclick=()=>runDbUpdate($("dlDb"),$("gateProg"),(t,ok,err)=>{$("dbDone").textContent=ok?"✓ Downloaded":"";$("gateErr").textContent=err?t:"";if(!ok&&!err)$("dlDb").textContent=t;else $("dlDb").textContent=ok?"Download again":"Download the game database"});
 $("noticeUpdate").onclick=()=>runDbUpdate($("noticeUpdate"),null,(t,ok,err)=>{$("dbNoticeText").textContent=t;if(ok){toast("Game database updated");setTimeout(checkDbAge,1500)}});

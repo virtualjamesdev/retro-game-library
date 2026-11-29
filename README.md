@@ -31,6 +31,8 @@ The same downloads are also on the [Releases](../../releases) page, and the [cha
 - **Cloud backup.** Keep your library folder in Google Drive, OneDrive, iCloud or Dropbox and every change is backed up, plus a dated backup copy for each day you make changes.
 - **Where it's kept, played and rating**: note the shelf or box each game lives in, mark games not played / playing / finished, and give them 1 to 5 stars.
 - **More pictures and details from the database**: back of the box, carts, discs, title screens, screenshots, logos and fan art (shown, never saved), plus genre, players, community rating, and Watch gameplay and Wikipedia buttons.
+- **Add a list of games at once**: paste titles for one system, check the matches and box art, add them all.
+- **Wishlist** for games you're after, and a warning if you're about to add a game you already own.
 - **Tags and lists**: your own labels, and saved one-click lists for any search, filter or tag.
 - **Change lots of games at once**: select games and set their location, played, rating, condition or tags together.
 - **Sort and group** by system, genre, publisher, developer, decade, rating, where it's kept or tag, with headings.

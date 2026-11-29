@@ -2,9 +2,15 @@
 
 Every version of Retro Game Library and what changed. Downloads for each one are on the [Releases](../../releases) page.
 
+## 1.7.2 (29 November 2026)
+- **Add a list of games:** in the Add game window, click "Add a list of games…", pick the system and type or paste titles, one per line. Each one is looked up in the database and you see the match and box art before anything is added. Pick a different match from a drop-down, untick any you don't want, then add them all in one go.
+- **Save, add another:** when adding games, this button saves the game and starts the next one straight away, keeping the system, region, what you have, condition and where it's kept. Great for a stack of games for one system. The Add game window also remembers the last system you added to.
+- **"You've already got this":** while you type a title, the Add game window tells you if that game is already in your library on that system (or on your wishlist), with a button to open it.
+- **Wishlist:** tick "On my wishlist" for games you want but don't own yet. Show > Wishlist lists them. They're left out of your counts, Pick for me and the PDF catalogue, and Collector mode marks them "♥ Wanted". Untick it when you get the game.
+- When several database entries have the same name, real releases now come before ROM hacks and homebrew.
+
 ## 1.7.1 (28 November 2026)
 - **Update now:** the desktop apps can update themselves. When a new version is out, click Update now in the banner: the app downloads the right file for your computer (Windows, Mac, Linux or Raspberry Pi), swaps itself over and restarts. Your library and settings stay as they are. If anything goes wrong nothing is changed and the Download button appears instead. The browser version still shows Download.
-- **Save, add another:** when adding games, this button saves the game and starts the next one straight away, keeping the system, region, what you have, condition and where it's kept. Great for a stack of games for one system. The Add game window also remembers the last system you added to.
 
 ## 1.7 (28 November 2026)
 - **More pictures:** each game's window shows a strip of extra pictures from the LaunchBox Games Database: back of the box, 3D box, spine, cart, disc, title screen, screenshots, logo, fan art and adverts. Click one to see it full size, flick through with the arrow keys, or use it as the cover. They're shown, never saved.

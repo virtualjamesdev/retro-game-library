@@ -59,9 +59,19 @@ your 4 and 5 star games.
 
 ADDING A STACK OF GAMES
 Got a pile of games for one system? In the Add game window, click
-"Save, add another". It saves the game and opens a fresh one with the same
-system, region, what you have, condition and where it's kept, so you only
-type the next title. Add game also remembers the last system you used.
+"Add a list of games...". Pick the system, type or paste the titles one per
+line, and click Find them. You'll see each match with its box art. Change any
+wrong ones with the drop-down, untick any you don't want, then click Add.
+Or add them one at a time with "Save, add another": it saves the game and
+opens a fresh one with the same system, region, what you have, condition and
+where it's kept. Add game also remembers the last system you used.
+While you type a title it warns you if you've already got that game.
+
+WISHLIST
+Tick "On my wishlist" for a game you want but don't own yet. Choose
+Show > Wishlist to see them. They don't count towards your totals. In
+Collector mode, wanted games are marked with a heart. When you get one, open
+it and untick "On my wishlist".
 
 MORE PICTURES AND DETAILS
 When you pick a game from the database, its window shows extra details:
