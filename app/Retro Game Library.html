@@ -531,7 +531,7 @@ html:not(.desktop) .app-only{display:none!important}
 <!-- Add / edit -->
 <div class="scrim" id="editScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-    <header><h2 id="editTitle">Add game</h2><div class="hbtns"><button class="btn ghost" id="editClose" type="button">Close</button><button class="btn primary" id="saveTopBtn" type="submit" form="editForm">Save game</button></div></header>
+    <header><h2 id="editTitle">Add game</h2><div class="hbtns"><button class="btn ghost" id="editClose" type="button">Close</button><button class="btn" id="saveNextBtn" type="submit" form="editForm" title="Save this game and start the next one on the same system">Save, add another</button><button class="btn primary" id="saveTopBtn" type="submit" form="editForm">Save game</button></div></header>
     <form class="body" id="editForm" autocomplete="off">
       <div class="form">
         <div>
@@ -1294,17 +1294,20 @@ function showAlts(){
   $("alts").hidden=alts.length<2;
   if(alts.length>1)$("altLabel").textContent=`Picture ${altIdx+1} of ${alts.length}${alts[altIdx].region?" · "+alts[altIdx].region:""}`;
 }
-function openEdit(g){
+let carry=null; // what "Save, add another" keeps for the next game
+function openEdit(g,keep){
+  carry=keep||null;
   editing=g||null;pending=null;removeCoverFlag=false;inheritCover=null;alts=[];altIdx=0;picked=null;typed=false;
   $("editTitle").textContent=g?"Edit game":"Add game";
-  $("fTitle").value=g?.title||"";setPlat(g?.platform||state.plat||"");
-  $("fRegion").value=g?.region||"PAL";$("fComplete").value=g?.complete||"Loose";
-  $("fCond").value=g?.cond||"Good";$("fStore").value=g?.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||"";$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
+  const k=keep||{};
+  $("fTitle").value=g?.title||"";setPlat(g?.platform||k.platform||state.plat||(state.mode==="games"&&ls.get("lastAddPlat"))||"");
+  $("fRegion").value=g?.region||k.region||"PAL";$("fComplete").value=g?.complete||k.complete||"Loose";
+  $("fCond").value=g?.cond||k.cond||"Good";$("fStore").value=g?.store||k.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||k.location||"";$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
   $("fDesc").value=g?.description||"";$("descCredit").textContent=g?.dbId?srcCredit(g.dbId):"";setMeta(g);
   setDrop("");if(g?.cover)coverURL(g.cover).then(u=>{if(editing===g&&u&&!pending)setDrop(u)});
   showAlts();setNote(!dbHandle?"No game database chosen, so box art won't be found automatically. Set it up under Backup & tools.":"");
   $("sugg").hidden=true;
-  for(const id of ["delBtn","dupBtn","copyBtn"])$(id).hidden=!g;$("delConfirm").hidden=true;
+  for(const id of ["delBtn","dupBtn","copyBtn"])$(id).hidden=!g;$("delConfirm").hidden=true;$("saveNextBtn").hidden=!!g;
   extraSys=[];drawExtraSys();fillSysPicker();
   const also=g?games.filter(x=>x.id!==g.id&&tkey(x)===tkey(g)):[];
   $("alsoOn").hidden=!also.length;
@@ -1451,7 +1454,8 @@ $("removeCover").onclick=()=>{if(pending?.preview)URL.revokeObjectURL(pending.pr
 $("editForm").onsubmit=async e=>{
   e.preventDefault();
   if(!platVal()){toast("Choose the system first");$("fPlatform").focus();return}
-  const btns=[$("saveBtn"),$("saveTopBtn")];btns.forEach(b=>{b.disabled=true;b.textContent="Saving…"});
+  const next=e.submitter?.id==="saveNextBtn";
+  const btns=[$("saveBtn"),$("saveTopBtn"),$("saveNextBtn")];btns.forEach(b=>{b.disabled=true;b.dataset.t=b.dataset.t||b.textContent;b.textContent="Saving…"});
   try{
     const now=Date.now(), id=editing?.id||newId();
     const g={...(editing||{}),id,
@@ -1474,9 +1478,12 @@ $("editForm").onsubmit=async e=>{
     if(editing)games[games.findIndex(x=>x.id===editing.id)]=g;else games.push(g);
     if(old&&old!==g.cover)await dropCoverIfUnused(old,id);
     const more=await addOtherSystems(g,picked?.names);
-    const was=!!editing;closeEdit();render();scheduleSave();toast(more?`Saved on ${more+1} systems`:was?"Game updated":"Added to your library");
+    const was=!!editing;if(!was)ls.set("lastAddPlat",g.platform);
+    closeEdit();render();scheduleSave();
+    if(next&&!was){openEdit(null,{platform:g.platform,region:g.region,complete:g.complete,cond:g.cond,store:g.store,location:g.location});toast(`Added ${g.title||"it"}. Next ${g.platform} game…`)}
+    else toast(more?`Saved on ${more+1} systems`:was?"Game updated":"Added to your library");
   }catch(err){toast("Couldn't save: "+err.message)}
-  finally{btns.forEach(b=>{b.disabled=false;b.textContent="Save game"})}
+  finally{btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t||"Save game"})}
 };
 $("addSysBtn").onclick=()=>{
   const p=$("addSysSel").value;if(!p)return;

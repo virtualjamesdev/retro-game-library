@@ -71,6 +71,12 @@ each game 1 to 5 stars. Use the drop-down next to the search box to show
 only games you haven't played yet, ones you're playing, finished ones, or
 your 4 and 5 star games.
 
+ADDING A STACK OF GAMES
+Got a pile of games for one system? In the Add game window, click
+"Save, add another". It saves the game and opens a fresh one with the same
+system, region, what you have, condition and where it's kept, so you only
+type the next title. Add game also remembers the last system you used.
+
 MORE PICTURES AND DETAILS
 When you pick a game from the database, its window shows extra details:
 genre, number of players, the community rating and age rating, with buttons

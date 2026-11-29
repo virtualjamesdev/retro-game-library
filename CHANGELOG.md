@@ -4,6 +4,7 @@ Every version of Retro Game Library and what changed. Downloads for each one are
 
 ## 1.7.1 (28 November 2026)
 - **Update now:** the desktop apps can update themselves. When a new version is out, click Update now in the banner: the app downloads the right file for your computer (Windows, Mac, Linux or Raspberry Pi), swaps itself over and restarts. Your library and settings stay as they are. If anything goes wrong nothing is changed and the Download button appears instead. The browser version still shows Download.
+- **Save, add another:** when adding games, this button saves the game and starts the next one straight away, keeping the system, region, what you have, condition and where it's kept. Great for a stack of games for one system. The Add game window also remembers the last system you added to.
 
 ## 1.7 (28 November 2026)
 - **More pictures:** each game's window shows a strip of extra pictures from the LaunchBox Games Database: back of the box, 3D box, spine, cart, disc, title screen, screenshots, logo, fan art and adverts. Click one to see it full size, flick through with the arrow keys, or use it as the cover. They're shown, never saved.
