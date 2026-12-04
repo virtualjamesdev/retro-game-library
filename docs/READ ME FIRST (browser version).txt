@@ -81,6 +81,15 @@ opens a fresh one with the same system, region, what you have, condition and
 where it's kept. Add game also remembers the last system you used.
 While you type a title it warns you if you've already got that game.
 
+STATS AND PRICES
+Click the Stats tab to see your collection at a glance: how many games and
+systems, how much is complete in box, finished or still to play, and what
+you've spent. Click a bar to jump to those games. Choose your currency at the
+bottom of the Stats page.
+Each game has an optional "Price paid" box. In the game window, the "eBay sold
+prices" and "PriceCharting" buttons search for that game on that system, so
+you can see what it's worth.
+
 WISHLIST
 Tick "On my wishlist" for a game you want but don't own yet. Choose
 Show > Wishlist to see them. They don't count towards your totals. In

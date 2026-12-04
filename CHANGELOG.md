@@ -2,6 +2,11 @@
 
 Every version of Retro Game Library and what changed. Downloads for each one are on the [Releases](../../releases) page.
 
+## 1.8 (4 December 2026)
+- **Stats:** a new Stats tab shows your collection at a glance: games, systems, how much is complete in box, finished and still to play, and money spent. Charts break it down by system, played, decade, what you have, top publishers and spending, with the games you paid most for. Click a bar to see those games.
+- **Price paid:** an optional price for each game, with totals and averages on the Stats page. Sort by price paid, and it's in the CSV and Excel exports and spreadsheet import. Pick your currency on the Stats page.
+- **What's it worth?** Each game's window has **eBay sold prices** and **PriceCharting** buttons that search for that exact game and system (Mega Drive and PAL included), so you can see what it's going for in one click.
+
 ## 1.7.3 (29 November 2026)
 - The app now checks for a new version every time it starts (and every few hours while it's open), instead of once a day, so the Update now banner appears straight away.
 - Box art now fits inside each card instead of being trimmed, so wide or square boxes (like Game Boy games) show in full.

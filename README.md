@@ -33,6 +33,7 @@ The same downloads are also on the [Releases](../../releases) page, and the [cha
 - **More pictures and details from the database**: back of the box, carts, discs, title screens, screenshots, logos and fan art (shown, never saved), plus genre, players, community rating, and Watch gameplay and Wikipedia buttons.
 - **Add a list of games at once**: paste titles for one system, check the matches and box art, add them all.
 - **Wishlist** for games you're after, and a warning if you're about to add a game you already own.
+- **Stats page** with charts by system, decade, played and spending, plus **price paid** and one-click **eBay sold / PriceCharting** price checks.
 - **Tags and lists**: your own labels, and saved one-click lists for any search, filter or tag.
 - **Change lots of games at once**: select games and set their location, played, rating, condition or tags together.
 - **Sort and group** by system, genre, publisher, developer, decade, rating, where it's kept or tag, with headings.

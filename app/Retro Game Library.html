@@ -309,6 +309,25 @@ label.f textarea{min-height:70px;resize:vertical}
 </style>
 <style>
 .gamemeta{font-size:13px;color:var(--muted);margin:2px 0 0}
+.pricerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}.pricerow span{color:var(--muted);margin-right:2px}.pricerow .btn{text-decoration:none}
+.statsmode .bar,.statsmode #chips,.statsmode #lists,.statsmode #selBar,.statsmode #dbNotice{display:none!important}
+.stats{display:grid;gap:18px;margin-top:16px}
+.stiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:2px}
+.stile b{font:700 30px/1.1 var(--display);font-variant-numeric:tabular-nums}.stile span{font:10px/1.6 var(--pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.stile small{color:var(--muted);font-size:12.5px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.scard.wide{grid-column:span 2}
+@media (max-width:680px){.scard.wide{grid-column:auto}}
+.scard h3{margin:0 0 10px;font:700 17px/1.2 var(--display)}
+.sbars{display:grid;gap:4px}
+.sbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font:13px/1.3 var(--body);color:var(--ink);background:none;border:0;padding:3px 4px;border-radius:5px;text-align:left;width:100%}
+button.sbar{cursor:pointer}button.sbar:hover,button.sbar:focus-visible{background:var(--soft)}
+.sl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st{height:10px;background:transparent;display:block}
+.sf{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.sv{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.snote{margin:8px 0 0;font-size:12.5px;color:var(--muted)}.snote select{padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.slist{margin:0;padding:0;list-style:none;display:grid;gap:2px}.slist button{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:6px 4px;border-radius:5px;text-align:left;font:13px var(--body);color:var(--ink);cursor:pointer}
+.slist button:hover{background:var(--soft)}.slist small{color:var(--muted)}
 .dupwarn{margin:6px 0 0;padding:7px 10px;border-radius:6px;font-size:13px;background:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dupwarn.have{background:#fff1d6;color:#5b3d00}.dupwarn .btn{margin-left:auto}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dupwarn.have{background:#3a2c10;color:#ffd98a}}
@@ -420,7 +439,7 @@ html:not(.desktop) .app-only{display:none!important}
     </div>
   </header>
 
-  <div class="modes seg" role="group" aria-label="Show games, hardware or collector mode"><button id="mGames" aria-pressed="true">Games</button><button id="mHw" aria-pressed="false">Hardware</button><button id="mCol" aria-pressed="false">Collector</button></div>
+  <div class="modes seg" role="group" aria-label="Show games, hardware, collector mode or stats"><button id="mGames" aria-pressed="true">Games</button><button id="mHw" aria-pressed="false">Hardware</button><button id="mCol" aria-pressed="false">Collector</button><button id="mStats" aria-pressed="false">Stats</button></div>
   <div class="bar">
     <input type="search" id="q" placeholder="Search titles, notes…" aria-label="Search">
     <select id="show" aria-label="Show">
@@ -445,6 +464,7 @@ html:not(.desktop) .app-only{display:none!important}
       <option value="developer">Developer</option>
       <option value="rating">Your rating</option>
       <option value="acquired">Date acquired</option>
+      <option value="paid">Price paid</option>
     </select>
     <select id="group" aria-label="Group">
       <option value="">No groups</option>
@@ -609,6 +629,8 @@ html:not(.desktop) .app-only{display:none!important}
           <label class="f">Condition
             <select id="fCond"><option>Mint</option><option>Very good</option><option selected>Good</option><option>Fair</option><option>Poor</option></select></label>
           <label class="f">Date acquired<input id="fDate" type="date"></label>
+          <label class="f">Price paid<input id="fPaid" inputmode="decimal" autocomplete="off" placeholder="e.g. 4.50"></label>
+          <div class="full pricerow" id="priceRow" hidden><span>What's it worth?</span><a class="btn sm" id="pEbay" target="_blank" rel="noopener" href="#">eBay sold prices</a><a class="btn sm" id="pCharting" target="_blank" rel="noopener" href="#">PriceCharting</a></div>
           <label class="f">Where it's kept<input id="fLoc" list="locList" placeholder="e.g. Shelf 2, Loft box 4"></label>
           <label class="f">Played?<select id="fPlayed"><option value="">Not set</option><option>Not played</option><option>Playing</option><option>Finished</option><option>Gave up</option></select></label>
           <div class="f"><span>Your rating</span><div class="stars" id="fStars" role="radiogroup" aria-label="Your rating"><button type="button" data-r="1" aria-label="1 star">★</button><button type="button" data-r="2" aria-label="2 stars">★</button><button type="button" data-r="3" aria-label="3 stars">★</button><button type="button" data-r="4" aria-label="4 stars">★</button><button type="button" data-r="5" aria-label="5 stars">★</button></div></div>
@@ -850,7 +872,7 @@ async function permitted(h,mode,ask){
 
 /* ---------- state ---------- */
 let libDir=null, dbHandle=null, lbDir=null, lbNeedsAsk=false, games=[], hardware=[], sets=[], lists=[];
-let state={mode:["hw","col"].includes(ls.get("mode"))?ls.get("mode"):"games",colSet:"",colShow:"all",hwPlat:"",hwShow:"all",q:"",plat:"",show:"all",sort:ls.get("sort")||"title",view:ls.get("view")||"grid",tag:"",group:ls.get("group")||"",selecting:false};
+let state={mode:["hw","col","stats"].includes(ls.get("mode"))?ls.get("mode"):"games",colSet:"",colShow:"all",hwPlat:"",hwShow:"all",q:"",plat:"",show:"all",sort:ls.get("sort")||"title",view:ls.get("view")||"grid",tag:"",group:ls.get("group")||"",selecting:false};
 let editing=null, pending=null, removeCoverFlag=false, inheritCover=null, alts=[], altIdx=0, picked=null;
 const tkey=g=>g.title.trim().toLowerCase();
 const ckey=g=>tkey(g)+"|"+g.platform;
@@ -1265,10 +1287,13 @@ function filtered(){
   const by={title:(a,b)=>a.title.localeCompare(b.title)||a.platform.localeCompare(b.platform),platform:(a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title),
     year:(a,b)=>(a.year||"9999").localeCompare(b.year||"9999")||a.title.localeCompare(b.title),added:(a,b)=>(b.createdAt||0)-(a.createdAt||0),
     genre:byKey("genre"),publisher:byKey("publisher"),developer:byKey("developer"),rating:(a,b)=>(b.rating||0)-(a.rating||0)||a.title.localeCompare(b.title),
-    acquired:(a,b)=>(!a.acquired)-(!b.acquired)||(b.acquired||"").localeCompare(a.acquired||"")||a.title.localeCompare(b.title)}[state.sort]||((a,b)=>0);
+    acquired:(a,b)=>(!a.acquired)-(!b.acquired)||(b.acquired||"").localeCompare(a.acquired||"")||a.title.localeCompare(b.title),
+    paid:(a,b)=>(typeof a.paid!=="number")-(typeof b.paid!=="number")||(b.paid||0)-(a.paid||0)||a.title.localeCompare(b.title)}[state.sort]||((a,b)=>0);
   return list.sort(by);
 }
 function render(){
+  $("app").classList.toggle("statsmode",state.mode==="stats");
+  if(state.mode==="stats")return renderStats();
   if(state.mode==="hw")return renderHw();
   if(state.mode==="col")return renderCol();
   syncModeUI();
@@ -1344,7 +1369,7 @@ function openEdit(g,keep){
   const k=keep||{};
   $("fTitle").value=g?.title||"";setPlat(g?.platform||k.platform||state.plat||(state.mode==="games"&&ls.get("lastAddPlat"))||"");
   $("fRegion").value=g?.region||k.region||"PAL";$("fComplete").value=g?.complete||k.complete||"Loose";
-  $("fCond").value=g?.cond||k.cond||"Good";$("fStore").value=g?.store||k.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||k.location||"";$("fWish").checked=!!(g?g.wish:k.wish);$("pasteHint").hidden=!!g;$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
+  $("fCond").value=g?.cond||k.cond||"Good";$("fStore").value=g?.store||k.store||"GOG";syncDigital();$("fDate").value=g?.acquired||"";$("fNotes").value=g?.notes||"";$("fLoc").value=g?.location||k.location||"";$("fPaid").value=typeof g?.paid==="number"?g.paid.toFixed(2):"";$("fWish").checked=!!(g?g.wish:k.wish);$("pasteHint").hidden=!!g;$("fPlayed").value=g?.played||"";setStars(g?.rating||0);fillLocations();$("fTags").value=(g?.tags||[]).join(", ");drawTagPick();showDbExtras(null);if(g?.dbId)showDbExtrasFor(g);
   $("fDesc").value=g?.description||"";$("descCredit").textContent=g?.dbId?srcCredit(g.dbId):"";setMeta(g);
   setDrop("");if(g?.cover)coverURL(g.cover).then(u=>{if(editing===g&&u&&!pending)setDrop(u)});
   showAlts();setNote(!dbHandle?"No game database chosen, so box art won't be found automatically. Set it up under Backup & tools.":"");
@@ -1357,7 +1382,7 @@ function openEdit(g,keep){
   $("editScrim").hidden=false;
   setTimeout(()=>(platVal()?$("fTitle"):$("fPlatform")).focus(),30);
   if(platVal()&&dbHandle)loadPlatforms([platVal()]).catch(()=>{});
-  checkDupe();
+  checkDupe();priceLinks();
 }
 // "You've already got this": checked as you type the title or change the system
 function checkDupe(){
@@ -1403,7 +1428,7 @@ function applyMatch(g,auto){
   lookupOn=false;
   $("fTitle").value=g.title;$("sugg").hidden=true;picked=g;
   if(g.overview&&(!$("fDesc").value.trim()||auto!=="keepdesc"))$("fDesc").value=g.overview;
-  $("descCredit").textContent=srcCredit(g.id);setMeta(g);showDbExtras(g);checkDupe();
+  $("descCredit").textContent=srcCredit(g.id);setMeta(g);showDbExtras(g);checkDupe();priceLinks();
   alts=sortCovers(g,$("fRegion").value);altIdx=0;
   if(alts.length){useAlt(0);setNote(auto?(g.source==="zxdb"?"Cover found in ZXDB.":"Box art and description found."):(g.source==="zxdb"?"Cover from ZXDB, the Spectrum database.":"Box art from the LaunchBox Games Database."),true)}
   else setNote("The database has this game but no front box picture. Drop one in if you have it.");
@@ -1521,10 +1546,10 @@ $("editForm").onsubmit=async e=>{
     const now=Date.now(), id=editing?.id||newId();
     const g={...(editing||{}),id,
       title:$("fTitle").value.trim(),platform:platVal(),region:$("fRegion").value,
-      complete:$("fComplete").value,cond:$("fComplete").value==="Digital"?"":$("fCond").value,store:$("fComplete").value==="Digital"?$("fStore").value:"",acquired:$("fDate").value||null,notes:$("fNotes").value.trim(),location:$("fLoc").value.trim(),played:$("fPlayed").value,rating:+$("fStars").dataset.r||0,tags:parseTags($("fTags").value),wish:$("fWish").checked,
+      complete:$("fComplete").value,cond:$("fComplete").value==="Digital"?"":$("fCond").value,store:$("fComplete").value==="Digital"?$("fStore").value:"",acquired:$("fDate").value||null,notes:$("fNotes").value.trim(),location:$("fLoc").value.trim(),played:$("fPlayed").value,rating:+$("fStars").dataset.r||0,tags:parseTags($("fTags").value),wish:$("fWish").checked,paid:parsePaid($("fPaid").value),
       description:$("fDesc").value.trim(),cover:editing?.cover||inheritCover||null,
       createdAt:editing?.createdAt||now,updatedAt:now};
-    if(!g.wish)delete g.wish;
+    if(!g.wish)delete g.wish;if(g.paid==null)delete g.paid;
     if(inheritCover&&editing==null){const src=games.find(x=>x.cover===inheritCover);if(src){for(const k of ["dbId","year","developer","publisher","genre"])if(src[k]&&!g[k])g[k]=src[k]}}
     // Last check if Save was clicked straight after typing
     if(!picked&&!pending&&(dbHandle||isZx(g.platform))&&(!g.cover||!g.description)&&!removeCoverFlag){
@@ -1616,7 +1641,7 @@ function zipStore(files,type){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
   return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type});
 }
-const XCOLS=[["title","Title",34],["platform","System",26],["year","Year",7],["publisher","Publisher",22],["developer","Developer",22],["genre","Genre",16],["region","Region",9],["complete","What I have",13],["store","Store",14],["cond","Condition",11],["acquired","Date acquired",13],["location","Where it's kept",16],["played","Played",11],["rating","Rating",7],["tags","Tags",18],["wish","Wishlist",9],["notes","Notes",30],["description","About the game",60]];
+const XCOLS=[["title","Title",34],["platform","System",26],["year","Year",7],["publisher","Publisher",22],["developer","Developer",22],["genre","Genre",16],["region","Region",9],["complete","What I have",13],["store","Store",14],["cond","Condition",11],["acquired","Date acquired",13],["location","Where it's kept",16],["played","Played",11],["rating","Rating",7],["tags","Tags",18],["wish","Wishlist",9],["paid","Price paid",11],["notes","Notes",30],["description","About the game",60]];
 function sortedGames(){return [...games].sort((a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title))}
 function buildXlsx(){
   const x=s=>String(s??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1780,7 +1805,7 @@ async function saveExport(name,blob,desc,mime,ext,statusId){
 }
 
 /* ---------- tools ---------- */
-const COLS=[["title","Title"],["platform","System"],["year","Year"],["publisher","Publisher"],["genre","Genre"],["region","Region"],["complete","What I have"],["store","Store"],["cond","Condition"],["acquired","Date acquired"],["location","Where it's kept"],["played","Played"],["rating","Rating"],["tags","Tags"],["wish","Wishlist"],["notes","Notes"],["description","About the game"],["cover","Cover"]];
+const COLS=[["title","Title"],["platform","System"],["year","Year"],["publisher","Publisher"],["genre","Genre"],["region","Region"],["complete","What I have"],["store","Store"],["cond","Condition"],["acquired","Date acquired"],["location","Where it's kept"],["played","Played"],["rating","Rating"],["tags","Tags"],["wish","Wishlist"],["paid","Price paid"],["notes","Notes"],["description","About the game"],["cover","Cover"]];
 function toCSV(){
   const q=v=>{v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[...games].sort((a,b)=>a.platform.localeCompare(b.platform)||a.title.localeCompare(b.title));
@@ -1952,7 +1977,7 @@ function normDate(v){
   const t=Date.parse(s);return isNaN(t)?null:new Date(t).toISOString().slice(0,10)}
 const HEAD_MAP=[["title",/^(title|game|gamename|gametitle|name)$/],["platform",/^(system|platform|console|machine|computer)$/],["region",/^region$/],
   ["complete",/^(whatihave|whatyouhave|have|completeness|contents|cib|boxed|type)$/],["cond",/^(condition|grade)$/],["store",/^(store|shop|digitalstore)$/],
-  ["acquired",/^(dateacquired|acquired|date|purchased|datepurchased|bought|datebought)$/],["copies",/^(copies|quantity|qty|count|howmany)$/],["notes",/^(notes|note|comments|comment)$/],["location",/^(location|where|whereitskept|whereitis|shelf|storage|stored|storedin|kept)$/],["played",/^(played|playstatus|status|progress|beaten)$/],["rating",/^(rating|stars|myrating|score)$/],["tags",/^(tags?|labels?|lists?)$/],["wish",/^(wish ?list|wanted|want(ed)? ?it)$/],
+  ["acquired",/^(dateacquired|acquired|date|purchased|datepurchased|bought|datebought)$/],["copies",/^(copies|quantity|qty|count|howmany)$/],["notes",/^(notes|note|comments|comment)$/],["location",/^(location|where|whereitskept|whereitis|shelf|storage|stored|storedin|kept)$/],["played",/^(played|playstatus|status|progress|beaten)$/],["rating",/^(rating|stars|myrating|score)$/],["tags",/^(tags?|labels?|lists?)$/],["wish",/^(wish ?list|wanted|want(ed)? ?it)$/],["paid",/^(price ?paid|paid|cost|price|i ?paid)$/],
   ["description",/^(aboutthegame|description|about|overview)$/],["year",/^(year|releaseyear|released)$/],["publisher",/^publisher$/],["developer",/^developer$/],["genre",/^genres?$/]];
 function parseCSVText(text){
   text=text.replace(/^﻿/,"");
@@ -2006,7 +2031,7 @@ function rowsToGames(rows){
     const g={title,platform:sys.name,region:normRegion(get(r,"region")),complete:have,cond:have==="Digital"?"":normCond(get(r,"cond")),store:have==="Digital"?normStore(get(r,"store")):"",
       acquired:normDate(get(r,"acquired")),notes:String(get(r,"notes")||"").trim(),description:String(get(r,"description")||"").trim()};
     for(const k of ["year","publisher","developer","genre"]){const v=String(get(r,k)||"").trim();if(v)g[k]=v}
-    {const v=String(get(r,"location")||"").trim();if(v)g.location=v;const pl=normPlayed(get(r,"played"));if(pl)g.played=pl;const rt=normRating(get(r,"rating"));if(rt)g.rating=rt;const tg=parseTags(get(r,"tags"));if(tg.length)g.tags=tg;if(/^(y|yes|true|1|x|✓|wanted?)$/i.test(String(get(r,"wish")||"").trim()))g.wish=true}
+    {const v=String(get(r,"location")||"").trim();if(v)g.location=v;const pl=normPlayed(get(r,"played"));if(pl)g.played=pl;const rt=normRating(get(r,"rating"));if(rt)g.rating=rt;const tg=parseTags(get(r,"tags"));if(tg.length)g.tags=tg;if(/^(y|yes|true|1|x|✓|wanted?)$/i.test(String(get(r,"wish")||"").trim()))g.wish=true;const pd=parsePaid(get(r,"paid"));if(pd!=null)g.paid=pd}
     const n=Math.max(1,Math.min(50,parseInt(get(r,"copies"))||1));
     out.push({g,n})}
   return {list:out,unknown,examples,noSystem:out.filter(x=>!x.g.platform).length};
@@ -2139,7 +2164,8 @@ function modeExtras(gm){
 }
 function syncModeUI(){
   const hw=state.mode==="hw",cm=state.mode==="col";
-  $("mGames").setAttribute("aria-pressed",state.mode==="games");$("mHw").setAttribute("aria-pressed",hw);$("mCol").setAttribute("aria-pressed",cm);
+  $("mGames").setAttribute("aria-pressed",state.mode==="games");$("mHw").setAttribute("aria-pressed",hw);$("mCol").setAttribute("aria-pressed",cm);$("mStats").setAttribute("aria-pressed",state.mode==="stats");
+  if(state.mode==="stats"){document.querySelectorAll("#app .counts span").forEach((s,i)=>s.textContent=["Games","Systems","Complete","Spare copies"][i]);return}
   if(cm){
     const inSet=!!sets.find(s=>s.id===state.colSet);
     $("addBtn").textContent="+ New set";$("q").placeholder=inSet?"Search this set…":"Open a set to search it";$("q").disabled=!inSet;$("show").disabled=!inSet;$("sort").disabled=!inSet;
@@ -2505,7 +2531,7 @@ $("mCol").onclick=()=>{state.mode="col";ls.set("mode","col");state.q="";$("q").v
 
 /* ---------- New version check ---------- */
 // Each time the app starts it asks GitHub for the newest release and shows a banner if there's a newer version.
-const APP_VERSION="1.7.3";
+const APP_VERSION="1.8";
 document.querySelectorAll(".appver").forEach(e=>e.textContent=APP_VERSION);
 const verNum=v=>String(v||"").replace(/^v/i,"").split(".").map(n=>parseInt(n,10)||0);
 function isNewer(a,b){const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
@@ -2849,6 +2875,99 @@ $("pAdd").onclick=async()=>{
   finally{pasteBusy=false;b.disabled=false;$("pBack").disabled=false;$("pasteScrim").hidden=true;render();scheduleSave()}
   toast(`Added ${added.length} ${plat} game${added.length===1?"":"s"}${wish?" to your wishlist":""}`);
 };
+
+/* ---------- Money, prices and stats ---------- */
+const CUR_BY_REGION={GB:"GBP",UK:"GBP",IE:"EUR",US:"USD",CA:"CAD",AU:"AUD",NZ:"NZD",JP:"JPY",SE:"SEK",NO:"NOK",DK:"DKK",CH:"CHF"};
+function currency(){const c=ls.get("currency");if(c)return c;const r=((navigator.language||"en-GB").split("-")[1]||"GB").toUpperCase();return CUR_BY_REGION[r]||"EUR"}
+const money=(n,whole)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:currency(),maximumFractionDigits:whole?0:2,minimumFractionDigits:whole?0:2}).format(n)}catch(e){return (+n).toFixed(2)}};
+function parsePaid(v){let s=String(v??"").trim();if(!s)return null;s=s.replace(/[^\d.,-]/g,"");
+  if(/,\d{1,2}$/.test(s)&&!/\.\d/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");
+  const n=parseFloat(s);return isFinite(n)&&n>=0?Math.round(n*100)/100:null}
+// Short system names that shops and price sites use
+function shopPlat(p,region){
+  const m={"Sega Genesis":region==="NTSC-U"?"Sega Genesis":"Sega Mega Drive","Nintendo Entertainment System":"NES","Super Nintendo Entertainment System":"SNES","Nintendo 64":"N64","Sony Playstation":"PS1","Sony Playstation 2":"PS2","Sony Playstation 3":"PS3","Sony Playstation 4":"PS4","Sony Playstation 5":"PS5","Sony PSP":"PSP","Sega 32X":"32X","Sega CD":region==="NTSC-U"?"Sega CD":"Mega CD","Sinclair ZX-81":"ZX81","Microsoft Xbox":"Xbox"};
+  return m[p]||p.replace(/^(Nintendo|Sinclair|Sony|Microsoft|Atari|Sega|Commodore|Amstrad|NEC|SNK|Bandai)\s+(?=\S)/,"$1 ").trim();
+}
+const EBAY={GBP:"www.ebay.co.uk",USD:"www.ebay.com",CAD:"www.ebay.ca",AUD:"www.ebay.com.au",EUR:"www.ebay.de",CHF:"www.ebay.ch"};
+function priceLinks(){
+  const t=$("fTitle").value.trim(),p=platVal(),reg=$("fRegion").value,box=$("priceRow");
+  if(!t||!p||$("fComplete").value==="Digital"){box.hidden=true;return}
+  const q=`${t} ${shopPlat(p,reg)}`;
+  $("pEbay").href=`https://${EBAY[currency()]||"www.ebay.co.uk"}/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1`;
+  $("pCharting").href=`https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent((reg==="PAL"?"PAL ":reg==="NTSC-J"?"JP ":"")+q)}`;
+  box.hidden=false;
+}
+for(const id of ["fTitle","fRegion","fComplete","fPlatform"])$(id).addEventListener(id==="fTitle"?"input":"change",priceLinks);
+$("fPaid").addEventListener("blur",()=>{const n=parsePaid($("fPaid").value);if(n!=null)$("fPaid").value=n.toFixed(2)});
+
+// The Stats page
+function bars(rows,opt={}){
+  const max=Math.max(1,...rows.map(r=>r.v));
+  return `<div class="sbars">${rows.map(r=>`<${r.key?`button type="button" data-${opt.attr||"sp"}="${esc(r.key)}"`:"div"} class="sbar" title="${esc(r.label)}: ${esc(r.text??r.v)}${r.key?" (click to see them)":""}"><span class="sl">${esc(r.label)}</span><span class="st"><span class="sf" style="width:${Math.max(r.v?1.5:0,r.v/max*100).toFixed(1)}%"></span></span><span class="sv">${esc(r.text??r.v)}</span></${r.key?"button":"div"}>`).join("")}</div>`;
+}
+function topN(map,n,otherLabel){const e=Object.entries(map).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));if(e.length<=n)return e;const rest=e.slice(n-1).reduce((s,x)=>s+x[1],0);return [...e.slice(0,n-1),[otherLabel||`Other (${e.length-n+1})`,rest]]}
+function renderStats(){
+  syncModeUI();
+  const v=$("view"),own=ownedGames(),wish=games.filter(g=>g.wish);
+  const plats=new Set(own.map(g=>g.platform));
+  $("cGames").textContent=own.length;$("cPlat").textContent=plats.size;$("cCib").textContent=own.filter(g=>g.complete==="CIB"||g.complete==="Sealed").length;$("cDup").textContent=own.length-new Set(own.map(ckey)).size;
+  if(!own.length){v.innerHTML=`<div class="empty"><h2>No stats yet</h2><p>Add some games and this page fills itself in.</p></div>`;return}
+  const count=(f)=>{const m={};for(const g of own){const k=f(g);if(k!=null&&k!=="")m[k]=(m[k]||0)+1}return m};
+  const paid=own.filter(g=>typeof g.paid==="number"),spent=paid.reduce((s,g)=>s+g.paid,0);
+  const phys=own.filter(g=>g.complete!=="Digital");
+  const cib=phys.filter(g=>g.complete==="CIB"||g.complete==="Sealed").length;
+  const played=count(g=>g.played||"Not set");const fin=played.Finished||0;
+  const pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+  const tile=(n,l,s)=>`<div class="stile"><b>${n}</b><span>${l}</span>${s?`<small>${s}</small>`:""}</div>`;
+  const sys=topN(count(g=>g.platform),15).map(([k,n])=>({label:k,v:n,key:/^Other \(/.test(k)?"":k}));
+  const dec=count(g=>/^\d{4}/.test(g.year||"")?g.year.slice(0,3)+"0s":null);
+  const decRows=Object.keys(dec).sort().map(k=>({label:k,v:dec[k]}));
+  const unknownYear=own.length-Object.values(dec).reduce((a,b)=>a+b,0);
+  const ORDER=["Not played","Playing","Finished","Gave up","Not set"];
+  const playRows=ORDER.filter(k=>played[k]).map(k=>({label:k,v:played[k],text:`${played[k]} · ${pct(played[k],own.length)}`,key:{"Not played":"backlog","Playing":"playing","Finished":"finished"}[k]||""}));
+  const pubs=topN(count(g=>g.publisher||null),10,"").filter(([k])=>k).map(([k,n])=>({label:k,v:n,key:k}));
+  const HAVE={Loose:"Loose",Boxed:"Boxed, no manual",CIB:"Complete in box",Sealed:"Sealed",Digital:"Digital"};
+  const have=count(g=>HAVE[g.complete]||g.complete||"Loose");const haveRows=Object.values(HAVE).filter(k=>have[k]).map(k=>({label:k,v:have[k],text:`${have[k]} · ${pct(have[k],own.length)}`}));
+  let money1="";
+  if(paid.length){
+    const bySys={};for(const g of paid)bySys[g.platform]=(bySys[g.platform]||0)+g.paid;
+    const sysMoney=topN(bySys,10).map(([k,n])=>({label:k,v:n,text:money(n),key:/^Other \(/.test(k)?"":k}));
+    const dear=[...paid].sort((a,b)=>b.paid-a.paid).slice(0,5);
+    money1=`<section class="scard wide"><h3>Spent by system</h3>${bars(sysMoney)}<p class="snote">From the ${paid.length} game${paid.length===1?"":"s"} with a price paid.</p></section>
+    <section class="scard"><h3>Most you've paid</h3><ol class="slist">${dear.map(g=>`<li><button type="button" data-open="${esc(g.id)}"><span>${esc(g.title)} <small>${esc(g.platform)}</small></span><b>${money(g.paid)}</b></button></li>`).join("")}</ol></section>`;
+  }
+  const curOpts=["GBP","EUR","USD","CAD","AUD","NZD","JPY","SEK","NOK","DKK","CHF"].map(c=>`<option${c===currency()?" selected":""}>${c}</option>`).join("");
+  v.innerHTML=`<div class="stats">
+    <div class="stiles">
+      ${tile(own.length,"Games",`on ${plats.size} system${plats.size===1?"":"s"}`)}
+      ${tile(pct(cib,phys.length),"Complete in box",phys.length?`${cib} of ${phys.length} physical`:"")}
+      ${tile(pct(fin,own.length),"Finished",`${fin} game${fin===1?"":"s"}`)}
+      ${tile(played["Not played"]||0,"Not played yet","your backlog")}
+      ${paid.length?tile(money(spent,spent>=1000),"Spent",`average ${money(spent/paid.length)} a game`):tile("–","Spent","add Price paid to games")}
+      ${tile(wish.length,"On your wishlist","")}
+    </div>
+    <div class="sgrid">
+      <section class="scard wide"><h3>Games by system</h3>${bars(sys)}</section>
+      <section class="scard"><h3>Played</h3>${bars(playRows,{attr:"sshow"})}</section>
+      <section class="scard"><h3>By decade</h3>${decRows.length?bars(decRows):'<p class="snote">No release years yet.</p>'}${unknownYear?`<p class="snote">${unknownYear} without a year.</p>`:""}</section>
+      <section class="scard"><h3>What you have</h3>${bars(haveRows)}</section>
+      ${pubs.length?`<section class="scard"><h3>Top publishers</h3>${bars(pubs,{attr:"spub"})}</section>`:""}
+      ${money1}
+    </div>
+    <p class="snote">Money is shown in <select id="statCur" aria-label="Currency">${curOpts}</select>. Click a bar to see those games.</p>
+  </div>`;
+}
+$("view").addEventListener("click",e=>{
+  if(state.mode!=="stats")return;
+  const sp=e.target.closest("[data-sp]"),ss=e.target.closest("[data-sshow]"),pb=e.target.closest("[data-spub]"),op=e.target.closest("[data-open]");
+  const go=()=>{state.mode="games";ls.set("mode","games");state.q="";state.tag="";state.show="all";state.plat=""};
+  if(sp){go();state.plat=sp.dataset.sp;$("q").value="";render();scrollTo(0,0)}
+  else if(ss){go();state.show=ss.dataset.sshow;$("q").value="";render();scrollTo(0,0)}
+  else if(pb){go();state.q=pb.dataset.spub;$("q").value=state.q;render();scrollTo(0,0)}
+  else if(op){const g=games.find(x=>x.id===op.dataset.open);if(g)openEdit(g)}
+},true);
+$("view").addEventListener("change",e=>{if(e.target.id==="statCur"){ls.set("currency",e.target.value);render()}});
+$("mStats").onclick=()=>{state.mode="stats";ls.set("mode","stats");render();};
 
 $("dlDb").onclick=()=>runDbUpdate($("dlDb"),$("gateProg"),(t,ok,err)=>{$("dbDone").textContent=ok?"✓ Downloaded":"";$("gateErr").textContent=err?t:"";if(!ok&&!err)$("dlDb").textContent=t;else $("dlDb").textContent=ok?"Download again":"Download the game database"});
 $("noticeUpdate").onclick=()=>runDbUpdate($("noticeUpdate"),null,(t,ok,err)=>{$("dbNoticeText").textContent=t;if(ok){toast("Game database updated");setTimeout(checkDbAge,1500)}});
