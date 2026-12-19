@@ -34,6 +34,9 @@ The same downloads are also on the [Releases](../../releases) page, and the [cha
 - **Add a list of games at once**: paste titles for one system, check the matches and box art, add them all.
 - **Wishlist** for games you're after, and a warning if you're about to add a game you already own.
 - **Stats page** with charts by system, decade, played and spending, plus **price paid** and one-click **eBay sold / PriceCharting** price checks.
+- **Photos of your own copy**, **lent out** tracking, and **barcode scanning** with your phone or webcam.
+- **Share page**: one web page of your collection for friends, no app needed.
+- **Works well on phones**, with shortcut keys on desktop.
 - **Tags and lists**: your own labels, and saved one-click lists for any search, filter or tag.
 - **Change lots of games at once**: select games and set their location, played, rating, condition or tags together.
 - **Sort and group** by system, genre, publisher, developer, decade, rating, where it's kept or tag, with headings.

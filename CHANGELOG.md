@@ -2,6 +2,15 @@
 
 Every version of Retro Game Library and what changed. Downloads for each one are on the [Releases](../../releases) page.
 
+## 1.9 (19 December 2026)
+- **Your own photos:** add photos of your own copy to any game (front, back, cart label, any damage). They show as thumbnails in the game's window, open full size in the picture viewer, and can be used as the cover. A game with no box art uses your first photo on its card. A 📷 on the card shows how many you've added.
+- **Lent out:** note who's borrowed a game and since when. Cards show "Lent: Dave", **Show > Lent out** lists everything that's away, and the Stats page counts them. "Got it back" clears it.
+- **Scan a barcode:** in the Add game window, point your phone or webcam at the barcode, choose a photo of it, or type the number. Barcodes are saved with your games, so scanning one you already own tells you straight away. The desktop app also tries a free barcode database to fill in the title.
+- **Share your collection:** Backup & tools > Make share page… saves a single web page of your collection, with covers, search, system filters and (if you like) your wishlist, for friends to browse without the app. Prices, notes, where things are kept and loans are left out.
+- **Shortcut keys:** N adds a game, / jumps to search, arrow keys move between covers, Enter opens, Esc closes, ? shows them.
+- **Better on phones:** a tidier top bar with search and Add game side by side, systems in one swipeable row, two covers per row, and full-screen game windows that fit the screen.
+- Lent to, lent since and barcode are in the CSV and Excel exports and spreadsheet import.
+
 ## 1.8 (4 December 2026)
 - **Stats:** a new Stats tab shows your collection at a glance: games, systems, how much is complete in box, finished and still to play, and money spent. Charts break it down by system, played, decade, what you have, top publishers and spending, with the games you paid most for. Click a bar to see those games.
 - **Price paid:** an optional price for each game, with totals and averages on the Stats page. Sort by price paid, and it's in the CSV and Excel exports and spreadsheet import. Pick your currency on the Stats page.

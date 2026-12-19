@@ -76,6 +76,24 @@ Each game has an optional "Price paid" box. In the game window, the "eBay sold
 prices" and "PriceCharting" buttons search for that game on that system, so
 you can see what it's worth.
 
+YOUR PHOTOS, LENT OUT AND BARCODES
+In a game's window, "Add photos..." adds photos of your own copy (front,
+back, label, damage). Click one to see it big or use it as the cover.
+"Lent to" notes who's borrowed it; Show > Lent out lists everything away,
+and "Got it back" clears it.
+"Scan a barcode..." in the Add game window uses your camera, a photo of the
+barcode, or the number typed in. The barcode is saved with the game, so
+scanning it again tells you that you've already got it.
+
+SHARE YOUR COLLECTION
+Backup & tools > Make share page... saves one web page of your collection,
+with covers, search and systems, for friends to open in any browser. Prices,
+notes, where things are kept and loans are left out.
+
+SHORTCUT KEYS
+N add a game, / search, arrow keys move between covers, Enter opens,
+Esc closes, ? shows these.
+
 WISHLIST
 Tick "On my wishlist" for a game you want but don't own yet. Choose
 Show > Wishlist to see them. They don't count towards your totals. In
